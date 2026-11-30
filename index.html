@@ -431,7 +431,7 @@
       <div class="sec-head">
         <div class="num">3</div>
         <div>
-          <p class="sec-title">표준체 vs 간편체(3·10·5 / 3·5·5 / 3·3·5 / 3·2·5)</p>
+          <p class="sec-title">표준체 vs 간편체(3·10·5 ~ 3·0·5)</p>
           <p class="sec-note">세부진료·처방조제에서 잡힌 수술·투약까지 반영해 다시 계산했습니다.</p>
         </div>
       </div>
@@ -1473,13 +1473,16 @@ var GRADE_ORDER=[
   {key:"3·10·5", n:10, note:"초경증"},
   {key:"3·5·5",  n:5,  note:"경할증"},
   {key:"3·3·5",  n:3,  note:"중할증"},
-  {key:"3·2·5",  n:2,  note:"중할증"}
+  {key:"3·2·5",  n:2,  note:"중할증"},
+  {key:"3·1·5",  n:1,  note:"초간편"},
+  {key:"3·0·5",  n:0,  note:"입원·수술 0년"}
 ];
-var BAND_LABEL={ none:"해당 없음", lt2:"2년 이내", "2to3":"2~3년 전", "3to5":"3~5년 전", "5to10":"5~10년 전", gt10:"10년 초과" };
+var BAND_LABEL={ none:"해당 없음", lt1:"1년 이내", "1to2":"1~2년 전", lt2:"2년 이내", "2to3":"2~3년 전", "3to5":"3~5년 전", "5to10":"5~10년 전", gt10:"10년 초과" };
 
 function bandWithin(band,n){
-  if(!band||band==="none") return false;
-  if(band==="lt2") return true;
+  if(!band||band==="none"||n===0) return false;
+  if(band==="lt1") return n>=1;
+  if(band==="1to2"||band==="lt2") return n>=2;
   if(band==="2to3") return n>=3;
   if(band==="3to5") return n>=5;
   if(band==="5to10") return n>=10;
@@ -1489,7 +1492,8 @@ function bandOfDate(dateStr, base){
   var d=parseDate(dateStr); if(!d) return "none";
   var days=daysBetween(d, base);
   if(days<0) return "none";
-  if(days<730) return "lt2";
+  if(days<365) return "lt1";
+  if(days<730) return "1to2";
   if(days<1095) return "2to3";
   if(days<1826) return "3to5";
   if(days<3652) return "5to10";
@@ -1589,10 +1593,13 @@ function judge(A,M,strict,auto){
   if(stdPass){ rec={type:"standard", label:"표준체(일반심사)"}; }
   else{
     for(var i=0;i<grades.length;i++){ if(grades[i].pass){ rec={type:"grade", label:grades[i].key}; break; } }
-    if(!rec) rec={type:"none", label:"간편체 4종 모두 불가"};
+    if(!rec) rec={type:"none", label:"유병자·무심사 심사 필요"};
   }
 
   var warnings=[];
+  if(A.admits && A.admits.some(function(r){ return Number(r.days)<=1; })){
+    warnings.push("1일 입원 건이 잡혀 있습니다. 응급실 당일 체류(6시간 미만)라면 입원 고지 제외 대상이므로, 확인 시 3·2·5 이상 등급도 가능할 수 있습니다.");
+  }
   if(!strict && (q1.dx||q1.suspect) && !q1.admit && !q1.surgery && !q1.recheck){
     warnings.push("3개월 안 진료 이력이 있습니다. 간편체 3개월 문항은 ‘필요소견’만 묻지만, 상품에 따라 확정진단·의심소견까지 묻습니다(위 스위치로 반영).");
   }
@@ -2164,7 +2171,7 @@ function buildSummary(A,M,R,opt){
     var recLabel=R.recommended.label;
     $("recLine").innerHTML="추천: <span>"+recLabel+"</span>"+
       (R.recommended.type==="grade"?" <small>통과한 등급 중 보험료가 가장 낮은 쪽입니다.</small>":
-       (R.recommended.type==="none"?" <small>간편체 3문항 중 걸리는 항목이 있어 4종 모두 불가입니다. 일반심사로 진행하세요.</small>":
+       (R.recommended.type==="none"?" <small>3개월 소견 또는 5년 중대질병에 걸려 있어 무심사·고지 후 할증/부담보 심사가 필요합니다.</small>":
         " <small>고지할 항목이 없습니다. 일반심사 견적을 먼저 받아보세요.</small>"));
 
     var wb=$("warnBox");
@@ -2173,7 +2180,7 @@ function buildSummary(A,M,R,opt){
 
     $("sbStd").textContent=R.std.pass?"통과 가능":"고지 후 심사";
     $("sbDot").className="sb-dot "+(R.std.pass?"dot-ok":"dot-no");
-    $("sbRec").textContent=R.recommended.type==="standard"?"표준체":(R.recommended.type==="none"?"간편 불가":R.recommended.label);
+    $("sbRec").textContent=R.recommended.type==="standard"?"표준체":(R.recommended.type==="none"?"유병자 심사":R.recommended.label);
   }
 
   /* ── 문항 ── */

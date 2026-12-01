@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 고지분석기 v1.0.3 (2026-12-01) — 3개월 5가지 기본 · 마약류/각성제 분류 · 5년 7일↑통원/30일↑투약 분리 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -162,6 +163,33 @@
   .emptylist{font-size:12.5px; color:var(--teal); font-weight:800; padding:12px 2px; text-align:center;}
   .exlist{font-size:11.5px; color:var(--ink-3); line-height:1.6;}
 
+  /* ── 5년 7일↑ 통원 · 30일↑ 투약 (고지 대상 전용 구역) ── */
+  .grp{border:1.5px solid #f0c0bc; background:#fffafa; border-radius:14px; padding:12px 12px 6px; margin:0 0 13px;}
+  .grp.none{border-color:#c7e8e0; background:#f9fefd; padding-bottom:12px;}
+  .grp-head{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .grp-t{font-size:12.5px; font-weight:900; color:var(--no); letter-spacing:-.02em; line-height:1.3;}
+  .grp.none .grp-t{color:var(--teal);}
+  .grp-n{flex:none; font-size:11px; font-weight:900; color:var(--no); background:var(--no-bg); padding:2px 8px; border-radius:999px;}
+  .grp.none .grp-n{color:var(--teal); background:var(--ok-bg);}
+  .grp-s{margin:3px 0 2px; font-size:10.5px; color:var(--ink-3); font-weight:700; line-height:1.45; word-break:keep-all;}
+  .gsub{padding-top:9px;}
+  .gsub-h{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding-bottom:4px; border-bottom:1.5px solid #f3d9d6;}
+  .gsub-h .t{font-size:11.5px; font-weight:900; color:var(--navy-2);}
+  .gsub-h .s{font-size:10.5px; font-weight:800; color:var(--ink-3);}
+  .grow{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1px 8px; padding:8px 0; border-bottom:1px solid #f6e7e5; align-items:center;}
+  .grow .gl{grid-column:1; grid-row:1; min-width:0;}
+  .grow:last-child{border-bottom:0; padding-bottom:2px;}
+  .grow .gd{display:block; font-size:10px; font-weight:800; color:var(--ink-3); font-variant-numeric:tabular-nums; letter-spacing:-.02em;}
+  .grow .gn{display:block; font-size:12.5px; font-weight:800; color:var(--ink); line-height:1.35; word-break:keep-all; margin-top:1px;}
+  .grow .gn .cd{font-style:normal; font-size:9.5px; font-weight:800; color:var(--ink-3); background:#f1f5f9; border-radius:4px; padding:1px 4px; margin-left:3px; vertical-align:1px; white-space:nowrap;}
+  .grow .gv{grid-column:2; grid-row:1; text-align:right; font-size:11.5px; font-weight:900; color:var(--navy-2); white-space:nowrap; font-variant-numeric:tabular-nums;}
+  .grow .gv small{display:block; font-size:9.5px; font-weight:700; color:var(--ink-3); margin-top:1px;}
+  .gempty{margin:6px 0 4px; font-size:11.5px; color:var(--ink-3); font-weight:700;}
+  .restlist{display:flex; flex-direction:column;}
+  .restlist .grow{border-bottom-color:#eef1f6;}
+  .restlist .grow .gv{color:var(--ink-2);}
+  .restmore{margin:8px 0 0; font-size:11px; color:var(--ink-3); font-weight:700;}
+
   /* 구간 요약 표 */
   .wtable{width:100%; border-collapse:collapse; font-size:12.5px;}
   .wtable th,.wtable td{padding:8px 4px; text-align:right; border-bottom:1px solid #eef1f6; white-space:nowrap;}
@@ -261,6 +289,8 @@
     border:1px dashed #cbd5e1; border-radius:12px; background:#f8fafc;}
   .strict .lab{flex:1; font-size:11.5px; color:var(--ink-2); line-height:1.45;}
   .strict .lab b{color:var(--navy);}
+  .on-tag{display:inline-block; font-size:9.5px; font-weight:900; color:#fff; background:var(--teal);
+    padding:1px 6px; border-radius:5px; vertical-align:1px; letter-spacing:.02em;}
   .sw-btn{
     flex:none; position:relative; width:48px; height:28px; border-radius:999px; border:0; background:#cbd5e1;
     cursor:pointer; transition:background .15s;
@@ -430,6 +460,20 @@
         <span class="hero-sub" id="heroSub">-</span>
       </div>
 
+      <!-- ④ 5년 7일↑ 통원 · 30일↑ 투약 — 고지 대상만 따로 (나머지와 섞지 않는다) -->
+      <div class="grp" id="grp730">
+        <div class="grp-head">
+          <span class="grp-t">고지 대상 · 7일↑ 통원 / 30일↑ 투약</span>
+          <span class="grp-n" id="grp730N">0</span>
+        </div>
+        <p class="grp-s">최근 5년 · 같은 상병 누적 포함 · 통원은 ‘확인’ 항목</p>
+        <div id="grp730Body"></div>
+      </div>
+
+      <div class="grade-head" style="margin:2px 0 8px">
+        <span class="t">그 밖의 고지 항목</span>
+        <span class="s" id="mainN">-</span>
+      </div>
       <div class="rlist" id="reportList"></div>
 
       <button class="copybig" type="button" id="btnCopyReport">📋 청약서용 문구 복사</button>
@@ -438,6 +482,11 @@
         <span class="cl" id="softLabel">3개월 이내 단순 통원</span><span class="ar" id="softAr">펼치기 ▾</span>
       </button>
       <div class="collapse-body" id="softBody" hidden></div>
+
+      <button class="collapse-top" type="button" id="btnRest" aria-expanded="false">
+        <span class="cl" id="restLabel">나머지 통원·투약 (고지 대상 아님 · 참고용)</span><span class="ar" id="restAr">펼치기 ▾</span>
+      </button>
+      <div class="collapse-body" id="restBody" hidden></div>
 
       <button class="collapse-top" type="button" id="btnExcl" aria-expanded="false">
         <span class="cl" id="exclLabel">제외 항목</span><span class="ar" id="exclAr">펼치기 ▾</span>
@@ -483,8 +532,8 @@
       <div id="qList"></div>
 
       <div class="strict">
-        <span class="lab"><b>상품별 추가 문항 반영</b><br>일부 상품은 3개월 질문에 질병 확정진단·의심소견을, 5년 질문에 고혈압·당뇨 통원을 더 묻습니다.</span>
-        <button class="sw-btn" type="button" id="strictSw" aria-pressed="false" aria-label="상품별 추가 문항 반영"></button>
+        <span class="lab"><b>3개월 질병확정진단·의심소견까지 보기</b> <span class="on-tag">기본 켜짐</span><br>켜면 3개월 문항을 <b>입원·수술·추가검사·질병확정진단·질병의심소견</b> 5가지로 봅니다. 5년 문항의 10대질병 통원·투약도 함께 반영합니다. 3가지만 묻는 상품이면 끄세요.</span>
+        <button class="sw-btn" type="button" id="strictSw" aria-pressed="true" aria-label="3개월 질병확정진단·의심소견까지 보기"></button>
       </div>
     </section>
 
@@ -980,6 +1029,10 @@ var DRUG_CLASS=[
    re:/alprazolam|diazepam|zolpidem|lorazepam|clonazepam|quetiapine|sertraline|escitalopram|fluoxetine|paroxetine|venlafaxine|duloxetine|buspirone|trazodone|amitriptyline|haloperidol|risperidone|olanzapine|mirtazapine|fluvoxamine|zopiclone|etizolam|hydroxyzine|melatonin|aripiprazole|escitalopram/},
   {key:"anti",  label:"항혈소판·항응고제", chronic:true,
    re:/aspirin|clopidogrel|warfarin|rivaroxaban|apixaban|dabigatran|cilostazol|ticagrelor|prasugrel|sarpogrelate|beraprost|limaprost/},
+  {key:"opioid", label:"마약류·오피오이드 진통제", chronic:true, daysOnly:true,
+   re:/morphine|oxycodone|hydrocodone|hydromorphone|fentanyl|codeine|pethidine|meperidine|buprenorphine|tapentadol|tramadol|methadone|nalbuphine|butorphanol|remifentanil|sufentanil/},
+  {key:"stim",  label:"각성제·ADHD약",      chronic:true,
+   re:/methylphenidate|dexmethylphenidate|modafinil|armodafinil|atomoxetine|amphetamine|lisdexamfetamine|solriamfetol|pemoline/},
   {key:"thy",   label:"갑상선약",          chronic:true,
    re:/levothyroxine|methimazole|propylthiouracil|thyroxine|liothyronine/},
   {key:"resp",  label:"천식·COPD약",       chronic:true,
@@ -987,7 +1040,7 @@ var DRUG_CLASS=[
   {key:"gi",    label:"위장관 약(PPI·H2)", chronic:false,
    re:/omeprazole|rabeprazole|esomeprazole|lansoprazole|pantoprazole|ilaprazole|ranitidine|lafutidine|famotidine|rebamipide|mosapride|levosulpiride|ursodeoxycholic|sucralfate|ecabet/},
   {key:"pain",  label:"진통·소염제",       chronic:false,
-   re:/acetaminophen|ibuprofen|naproxen|diclofenac|celecoxib|loxoprofen|talniflumate|meloxicam|aceclofenac|etodolac|dexketoprofen|tramadol|pregabalin|gabapentin|eperisone|orphenadrine|bromelain|dimenhydrinate|dexibuprofen|naproxen|zaltoprofen|pelubiprofen/}
+   re:/acetaminophen|ibuprofen|naproxen|diclofenac|celecoxib|loxoprofen|talniflumate|meloxicam|aceclofenac|etodolac|dexketoprofen|pregabalin|gabapentin|eperisone|orphenadrine|bromelain|dimenhydrinate|dexibuprofen|naproxen|zaltoprofen|pelubiprofen/}
 ];
 function drugClass(drug, ingr){
   var s=squash(drug)+" "+squash(ingr).toLowerCase();
@@ -1016,6 +1069,21 @@ function drugShort(name){
   if(s.length<=18) return s;
   var i=s.indexOf("(");
   return i>2? s.slice(0,i) : s.slice(0,16)+"…";
+}
+
+/* 같은 약을 끊기지 않고 이어 받은 가장 긴 기간(일)
+   — 처방일 간격이 15일 이내면 연속으로 본다 */
+function longestRun(byDate){
+  var ds=Object.keys(byDate||{}).sort();
+  var run=0, max=0, prevEnd=null;
+  for(var i=0;i<ds.length;i++){
+    var d=parseDate(ds[i]); if(!d) continue;
+    var dd=Number(byDate[ds[i]])||0;
+    if(prevEnd && daysBetween(prevEnd, d)<=15) run+=dd; else run=dd;
+    if(run>max) max=run;
+    prevEnd=new Date(d.getTime()+Math.max(dd,1)*86400000);
+  }
+  return max;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1129,9 +1197,11 @@ function analyze(rows, baseDate){
   for(var i=0;i<y5.rows.length;i++){
     var r=y5.rows[i];
     var key=(r.code||"")+"|"+(r.dx||"");
-    if(!map[key]) map[key]={code:r.code, dx:r.dx, count:0, days:0, first:r.date, last:r.date, admit:0, pharmacy:0};
+    if(!map[key]) map[key]={code:r.code, dx:r.dx, count:0, days:0, outdays:0, outcount:0, first:r.date, last:r.date, admit:0, pharmacy:0};
     var g=map[key];
     g.count++; g.days+=r.days; g.admit+=(r.inout==="입원")?1:0; g.pharmacy+=isPharmacy(r)?1:0;
+    /* 통원(입원·약국 조제 제외) 기준 누적 — ④ ‘7일 이상 치료’는 통원 치료로 본다 */
+    if(r.inout!=="입원" && !isPharmacy(r)){ g.outdays+=r.days; g.outcount++; }
     if(r.date<g.first) g.first=r.date;
     if(r.date>g.last) g.last=r.date;
     if(r.date>=from1) g.in1=true;
@@ -1158,9 +1228,9 @@ function analyze(rows, baseDate){
   var admits=y5.rows.filter(function(r){ return r.inout==="입원"; })
     .sort(function(a,b){ return a.date<b.date?1:-1; });
 
-  /* 7일 이상: 단일 청구 / 동일질병 누적 */
-  var single7=y5.rows.filter(function(r){ return r.days>=7; });
-  var cum7=diseases.filter(function(g){ return g.days>=7 && !!g.code; }).sort(function(a,b){ return b.days-a.days; });
+  /* 7일 이상 통원: 단일 청구 / 같은 상병·동일 질환 누적 (입원·약국 조제는 ③입원·별도) */
+  var single7=y5.rows.filter(function(r){ return r.days>=7 && r.inout!=="입원" && !isPharmacy(r); });
+  var cum7=diseases.filter(function(g){ return g.outdays>=7 && !!g.code; }).sort(function(a,b){ return b.outdays-a.outdays; });
 
   /* 3개월 안 치료·진단 건수 */
   var m3dx=m3.rows.filter(function(r){ return !!r.code; });
@@ -1190,7 +1260,7 @@ var REASON={
   ten:     {code:"④", label:"10대질병 통원",     level:"strong"},
   drug30:  {code:"④", label:"30일 이상 투약",    level:"strong"},
   chronic: {code:"①", label:"상시 복용 의심",    level:"strong"},
-  treat7:  {code:"④", label:"7일 이상 치료(확인)", level:"check"},
+  treat7:  {code:"④", label:"5년 7일↑ 통원(확인)", level:"check"},
   exam:    {code:"②", label:"검사·조직검사",     level:"check"},
   surgeryChk:{code:"—", label:"마취·시술",       level:"check"},
   dental:  {code:"—", label:"치과 치료",         level:"check"},
@@ -1287,7 +1357,9 @@ function buildReport(docs, A, base){
   }
 
   /* --- 방문 이벤트 → 항목 --- */
-  var items=[], soft=[], excl=[], procGroups={};
+  var items=[], soft=[], excl=[], procGroups={}, restTreat=[], restDrugs=[];
+  var cum7set={}, restSeen={};
+  A.cum7.forEach(function(g){ cum7set[normCode(g.code)+"|"+dxNameClean(g.dx)]=1; });
   keyList.sort(function(a,b){ return a<b?1:(a>b?-1:0); });   /* 최근 날짜 먼저 */
 
   keyList.forEach(function(k){
@@ -1354,14 +1426,22 @@ function buildReport(docs, A, base){
                  detail:details.slice(0,2)});
       return;
     }
-    excl.push({date:e.date, hosp:e.hosp, label:"단순 통원"});
+    /* 7일 미만 통원 — ‘고지 대상’이 아니므로 접힌 참고 구역으로만 보낸다.
+       7일 이상(누적 포함)은 아래 treat7에서 따로 모은다. */
+    if(e.days>=7) return;
+    if(!e.dx.length && /약국/.test(e.hosp||"")) return;   /* 약국 조제 줄은 통원이 아니다 */
+    var inCum7=false;
+    for(var di=0; di<e.dx.length; di++){ if(cum7set[normCode(e.dx[di].code)+"|"+e.dx[di].name]){ inCum7=true; break; } }
+    if(inCum7) return;
+    var rkey=e.date+"|"+(dxNames[0]||"");
+    if(!restSeen[rkey]){ restSeen[rkey]=1; restTreat.push({date:e.date, names:dxNames, days:e.days}); }
   });
 
   /* 시술·치과는 병원별로 묶어 한 줄 */
   Object.keys(procGroups).forEach(function(pk){
     var pg=procGroups[pk];
     var det=[pg.n+"회"+(pg.sample?" (예: "+pg.sample+")":"")];
-    items.push({kind:"proc", date:pg.date, dateFrom:pg.date2, hosp:pg.hosp, dept:pg.dept, days:0,
+    items.push({kind:"proc", date:pg.date2, dateFrom:pg.date, hosp:pg.hosp, dept:pg.dept, days:0,
                 dx:pg.dx.slice(0,2), detail:det, reasons:pg.reasons, level:"check"});
   });
 
@@ -1381,15 +1461,23 @@ function buildReport(docs, A, base){
     Object.keys(g.classes).forEach(function(ck){
       var c=g.classes[ck];
       clsLabels.push(c.class.label);
-      if(c.class.chronic && (c.days>=30 || c.n>=3)) chronic=true;
+      /* daysOnly: 주사·단발 처방이 많은 분류는 ‘30일 이상’일 때만 상시복용으로 본다 */
+      if(c.class.chronic && (c.days>=30 || (!c.class.daysOnly && c.n>=3))) chronic=true;
     });
     if(chronic) rs.push("chronic");
-    if(g.max>=30) rs.push("drug30");
+    /* 30일 이상 투약 — 한 번에 30일 이상 처방되거나(최대)
+       같은 약을 끊기지 않고 이어 받아 합산 30일 이상이 된 경우 */
+    var runMax=longestRun(g.byDate);
+    if(g.max>=30 || runMax>=30) rs.push("drug30");
     var span=(parseDate(g.first)&&parseDate(g.last))?daysBetween(parseDate(g.first),parseDate(g.last)):0;
     if(!rs.length && g.rows.length>=3 && span>=90 && g.days>=60) rs.push("drugLong");
-    if(!rs.length) return;
+    if(!rs.length){
+      /* 30일 미만·상시복용 아님 — 고지 대상 아님(참고용)으로 따로 보관한다 */
+      restDrugs.push({label:g.label, ingr:g.ingr, days:g.days, max:g.max, n:g.rows.length, first:g.first, last:g.last});
+      return;
+    }
     var level=(rs.indexOf("chronic")>=0||rs.indexOf("drug30")>=0)?"strong":"check";
-    var entry={key:k, label:g.label, ingr:g.ingr, days:g.days, max:g.max, n:g.rows.length,
+    var entry={key:k, label:g.label, ingr:g.ingr, days:g.days, max:g.max, n:g.rows.length, runMax:runMax,
                first:g.first, last:g.last, hosp:Object.keys(g.hosp).filter(Boolean),
                classes:clsLabels, reasons:rs, level:level, span:span};
     drugList.push(entry);
@@ -1403,12 +1491,13 @@ function buildReport(docs, A, base){
     var bk=g.first+"|"+g.last;
     if(!bundleMap[bk]){
       bundleMap[bk]={key:bk, first:g.first, last:g.last, list:[], reasons:[], level:"check",
-                     max:0, days:0, hosp:{}, classes:[]};
+                     max:0, runMax:0, days:0, hosp:{}, classes:[]};
       bundles.push(bundleMap[bk]);
     }
     var bd=bundleMap[bk];
     bd.list.push(g); bd.days+=g.days;
     if(g.max>bd.max) bd.max=g.max;
+    if((g.runMax||0)>bd.runMax) bd.runMax=g.runMax||0;
     if(g.level==="strong") bd.level="strong";
     g.reasons.forEach(function(rk){ if(bd.reasons.indexOf(rk)<0) bd.reasons.push(rk); });
     g.classes.forEach(function(c){ if(bd.classes.indexOf(c)<0) bd.classes.push(c); });
@@ -1419,20 +1508,30 @@ function buildReport(docs, A, base){
     var shorts=bd.list.map(function(x){ return drugShort(x.label); });
     var label=names.length<=2?names.join(", "):names.slice(0,2).join(", ")+" 외 "+(names.length-2)+"종";
     var short=shorts.length<=2?shorts.join(", "):shorts.slice(0,2).join(", ")+" 외 "+(shorts.length-2)+"종";
-    var drug={label:label, short:short, ingr:(bd.list.length===1?bd.list[0].ingr:""), days:bd.days, max:bd.max,
+    var drug={label:label, short:short, firstShort:drugShort(bd.list[0].label), ingr:(bd.list.length===1?bd.list[0].ingr:""), days:bd.days, max:bd.max, runMax:bd.runMax,
               n:(bd.list.length===1?bd.list[0].n:bd.list.length), classes:bd.classes.slice(0,2), multi:bd.list.length>1};
     items.push({kind:"drug", date:bd.last, dateFrom:bd.first,
                 hosp:Object.keys(bd.hosp).filter(Boolean).slice(0,2).join("·"),
                 dx:[], detail:[], drug:drug, reasons:bd.reasons.slice(), level:bd.level});
   });
 
-  /* --- 5년 내 동일질환 누적 7일 이상 (확인) --- */
-  var treat7=[];
+  /* --- 5년 내 같은 상병 7일 이상 통원 (단일 처방일수 + 누적 합산) --- */
+  var treat7=[], t7seen={};
   A.cum7.forEach(function(g){
     if(!g.code) return;
-    treat7.push({code:g.code, name:dxNameClean(g.dx), days:g.days, count:g.count, first:g.first, last:g.last});
+    var nm=dxNameClean(g.dx), key=normCode(g.code)+"|"+nm;
+    t7seen[key]=1;
+    treat7.push({code:g.code, name:nm, days:g.outdays, count:g.outcount, first:g.first, last:g.last, cum:true});
   });
-  treat7.slice(0,5).forEach(function(t){
+  /* 누적 묶음에 없는 단일 7일 통원(상병코드 없는 건 등) */
+  A.single7.forEach(function(r){
+    var nm=dxNameClean(r.dx), key=normCode(r.code)+"|"+nm;
+    if(t7seen[key]) return;
+    t7seen[key]=1;
+    treat7.push({code:r.code, name:nm, days:r.days, count:1, first:r.date, last:r.date, cum:false});
+  });
+  treat7.sort(function(a,b){ return b.last<a.last?-1:(b.last>a.last?1:0); });
+  treat7.forEach(function(t){
     var covered=false;
     for(var i=0;i<items.length;i++){
       if(items[i].level==="strong" && items[i].date===t.last){
@@ -1440,8 +1539,9 @@ function buildReport(docs, A, base){
       }
     }
     if(covered) return;
-    items.push({kind:"treat7", date:t.last, hosp:"", dept:"",
+    items.push({kind:"treat7", date:t.last, fromDate:t.first, hosp:"", dept:"",
                 dx:[t.name+(t.code?"("+kcdDisp(t.code)+")":"")],
+                dxName:t.name, code:t.code, cumDays:t.days, cumCount:t.count, cum:t.cum,
                 detail:["5년 내 누적 "+t.days+"일 / "+t.count+"회 ("+t.first+"~"+t.last+")"],
                 reasons:["treat7"], level:"check"});
   });
@@ -1476,6 +1576,7 @@ function buildReport(docs, A, base){
   var checkN=items.filter(function(x){return x.level==="check";}).length;
 
   return {items:items, soft:soft, excl:excl, sebuHits:sebuHits, drugs:drugList,
+          restTreat:restTreat, restDrugs:restDrugs,
           treat7:treat7, strongN:strongN, checkN:checkN, baseStr:baseStr, from3:from3, from5:from5};
 }
 
@@ -1488,7 +1589,11 @@ function autoFlags(rep){
     if(it.reasons.indexOf("surgery")>=0 && it.date>=rep.from3) f.surgery3m=true;
     if(it.reasons.indexOf("admit")>=0 && it.date>=rep.from3) f.admit3m=true;
     if(it.reasons.indexOf("chronic")>=0 && !f.med){ f.med=true; f.medLabel=it.drug?(it.drug.short||it.drug.label):""; }
-    if(it.reasons.indexOf("drug30")>=0 && !f.med30){ f.med30=true; f.med30Label=it.drug?((it.drug.short||it.drug.label)+" "+it.drug.max+"일"):""; }
+    if(it.reasons.indexOf("drug30")>=0 && !f.med30){
+      f.med30=true;
+      var dd=it.drug||{};
+      f.med30Label=it.drug?((dd.short||dd.label)+" "+(dd.max>=30?(dd.max+"일 처방"):("연속 "+(dd.runMax||dd.max)+"일 복용"))):"";
+    }
     if(it.reasons.indexOf("exam")>=0 && !f.exam){ f.exam=true; f.examNote=it.date; }   /* 병원 이름은 요약에 넣지 않는다 */
   });
   if(rep.treat7.length){ f.treat7=true; f.treat7Label=rep.treat7[0].name+" "+rep.treat7[0].days+"일"; }
@@ -1624,13 +1729,22 @@ function judge(A,M,strict,auto){
     for(var i=0;i<grades.length;i++){ if(grades[i].pass){ rec={type:"grade", label:grades[i].key}; break; } }
     if(!rec) rec={type:"none", label:"유병자·무심사 심사 필요"};
   }
+  /* 모든 등급이 3개월 문항 때문에만 불가한 경우 — 그 항목을 빼면 통과하는 등급을 알려 준다 */
+  var alt=null;
+  if(rec.type==="none"){
+    for(var gi=0; gi<grades.length; gi++){
+      var left=grades[gi].reasons.filter(function(x){ return x.indexOf("3개월")!==0; });
+      if(!left.length){ alt=grades[gi].key; break; }
+    }
+  }
 
   var warnings=[];
   if(A.admits && A.admits.some(function(r){ return Number(r.days)<=1; })){
     warnings.push("1일 입원 건이 잡혀 있습니다. 응급실 당일 체류(6시간 미만)라면 입원 고지 제외 대상이므로, 확인 시 3·2·5 이상 등급도 가능할 수 있습니다.");
   }
-  if(!strict && (q1.dx||q1.suspect) && !q1.admit && !q1.surgery && !q1.recheck){
-    warnings.push("3개월 안 진료 이력이 있습니다. 간편체 3개월 문항은 ‘필요소견’만 묻지만, 상품에 따라 확정진단·의심소견까지 묻습니다(위 스위치로 반영).");
+  if((q1.dx||q1.suspect) && !q1.admit && !q1.surgery && !q1.recheck){
+    if(strict) warnings.push("3개월 안 진료 이력(질병확정진단)을 반영해 간편체 3개월 문항에 걸렸습니다. 질병확정진단·의심소견을 묻지 않는 상품이면 위 스위치를 끄면 등급이 다시 계산됩니다.");
+    else warnings.push("3개월 안 진료 이력이 있습니다. 지금은 질병확정진단·의심소견을 묻지 않는 상품(스위치 꺼짐)으로 계산했습니다. 대부분의 간편체 상품은 확정진단·의심소견까지 봅니다.");
   }
   if(M.recheck==="unknown") warnings.push("최근 1년 추가검사(재검사) 여부는 청약서·소견서로 확인해야 합니다."+(auto.exam?" (세부진료에 검사 기록이 있습니다: "+auto.examNote+")":""));
   if(M.med30==="unknown" && !auto.med30) warnings.push("계속하여 30일 이상 투약 여부를 확인해 주세요.");
@@ -1639,7 +1753,7 @@ function judge(A,M,strict,auto){
   if(q5.cancer||q5.major) warnings.push("중대질병은 진단만 받고 치료 전이어도 5년 이내면 고지 대상입니다. 상품별 질병 범위를 청약서에서 확인하세요.");
   if(stdPass) warnings.push("표준체로 통과했습니다. 간편체는 보험료가 더 비싸니 일반심사 견적을 먼저 받아보세요.");
 
-  return {std:{pass:stdPass, reasons:std}, grades:grades, recommended:rec, warnings:warnings, band:bd.band, bandUnknown:bd.unknown};
+  return {std:{pass:stdPass, reasons:std}, grades:grades, recommended:rec, alt:alt, warnings:warnings, band:bd.band, bandUnknown:bd.unknown};
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1711,10 +1825,21 @@ function buildReportText(rep, A, M, R, opt){
   }
   L.push("");
 
-  var strong=rep?rep.items.filter(function(x){return x.level==="strong";}):[];
-  var check=rep?rep.items.filter(function(x){return x.level==="check";}):[];
+  var t7=rep?rep.items.filter(function(x){return x.kind==="treat7";}):[];
+  var d30=rep?rep.items.filter(function(x){return x.kind==="drug"&&x.reasons.indexOf("drug30")>=0;}):[];
+  var others=rep?rep.items.filter(function(x){ return x.kind!=="treat7" && !(x.kind==="drug"&&x.reasons.indexOf("drug30")>=0); }):[];
+  var strong=others.filter(function(x){return x.level==="strong";});
+  var check=others.filter(function(x){return x.level==="check";});
 
-  L.push("■ 고지할 항목 ("+strong.length+"건)");
+  L.push("■ 고지 대상 — 5년 내 7일 이상 통원 ("+t7.length+"건 · 같은 상병 누적 포함)");
+  if(!t7.length) L.push("· 없음");
+  t7.forEach(function(it,i){ L.push((i+1)+". "+itemLine(it,maskH)); });
+  L.push("");
+  L.push("■ 고지 대상 — 5년 내 30일 이상 투약 ("+d30.length+"종)");
+  if(!d30.length) L.push("· 없음");
+  d30.forEach(function(it,i){ L.push((i+1)+". "+itemLine(it,maskH)); });
+  L.push("");
+  L.push("■ 그 밖의 고지할 항목 ("+strong.length+"건)");
   L.push("(병원·약국 이름은 빼고 날짜·병명·상병코드·치료내용만 적었습니다.)");
   if(!strong.length) L.push("· 없음");
   strong.forEach(function(it,i){
@@ -1732,23 +1857,21 @@ function buildReportText(rep, A, M, R, opt){
       L.push("· "+s.date+(s.names.length?" — "+s.names.join(", "):""));
     });
   }
-  if(rep && rep.treat7.length){
+  if(rep && (rep.restTreat.length||rep.restDrugs.length)){
     L.push("");
-    L.push("■ 5년 내 동일질환 누적 치료 7일 이상 (확인)");
-    rep.treat7.slice(0,5).forEach(function(t){
-      L.push("· "+t.name+(t.code?"("+kcdDisp(t.code)+")":"")+" — 누적 "+t.days+"일 / "+t.count+"회 / "+t.first+"~"+t.last);
-    });
+    L.push("■ 참고(고지 대상 아님): 7일 미만 통원 "+rep.restTreat.length+"건 · 30일 미만 투약 "+rep.restDrugs.length+"종");
   }
   if(rep && rep.excl.length){
     L.push("");
-    L.push("■ 제외(고지 대상 아님): "+rep.excl.length+"건 — 5년 초과·단순 통원·약국 조제 등");
+    L.push("■ 제외(5년 초과): "+rep.excl.length+"건");
   }
   L.push("");
   L.push("■ 판정");
   L.push("· 표준체(일반심사): "+(R.std.pass?"통과 가능(고지 없음)":"고지 후 심사 필요"+
     (R.std.reasons.length?" ["+R.std.reasons.map(function(x){return x.tag;}).join("")+"]":"")));
   L.push("· 간편체: "+R.grades.map(function(g){ return g.key+" "+(g.pass?"통과":"불가"); }).join(" / "));
-  L.push("· 추천: "+R.recommended.label);
+  L.push("· 추천: "+R.recommended.label+(R.alt?" (질병확정진단·의심소견을 묻지 않는 상품이면 "+R.alt+" 통과)":""));
+  L.push("· 3개월 문항 기준: "+(opt.strict===false?"입원·수술·추가검사 필요소견 3가지":"입원·수술·추가검사·질병확정진단·질병의심소견 5가지"));
   var un=[];
   var hasSurg=false, has30=false;
   if(rep && rep.items){ rep.items.forEach(function(it){
@@ -1766,12 +1889,17 @@ function buildReportText(rep, A, M, R, opt){
 }
 
 function itemLine(it, maskH){
-  var head=it.date+(it.dateFrom&&it.dateFrom!==it.date?"~"+it.dateFrom:"");
+  /* 날짜는 앞날짜~뒷날짜 순서로 적는다 */
+  var head=(it.dateFrom&&it.dateFrom!==it.date)?(it.dateFrom+"~"+it.date):
+           ((it.fromDate&&it.fromDate!==it.date)?(it.fromDate+"~"+it.date):it.date);
   var name="";
-  if(it.kind==="drug"){
+  if(it.kind==="treat7"){
+    name=" — "+(it.dxName||"")+(it.code?"("+kcdDisp(it.code)+")":"")+
+         " / 통원 누적 "+it.cumDays+"일"+(it.cumCount>1?" · "+it.cumCount+"회":"");
+  }else if(it.kind==="drug"){
     var d=it.drug;
-    name=d.multi?(" — "+d.label+" / "+d.n+"종 · 단일 최대 "+d.max+"일")
-                :(" — "+d.label+(d.ingr?"("+d.ingr+")":"")+" / 총 "+d.days+"일"+(d.n>1?" · "+d.n+"회":"")+(d.max>=30?" · 단일 최대 "+d.max+"일":""));
+    name=d.multi?(" — "+d.label+" / "+d.n+"종 · "+(d.max>=30?("단일 최대 "+d.max+"일"):("연속 "+(d.runMax||d.max)+"일")))
+                :(" — "+d.label+(d.ingr?"("+d.ingr+")":"")+" / 총 "+d.days+"일"+(d.n>1?" · "+d.n+"회":"")+(d.max>=30?" · 단일 최대 "+d.max+"일":((d.runMax>=30)?" · 연속 "+d.runMax+"일":"")));
   }else{
     var parts=[];
     if(it.dx&&it.dx.length) parts.push(it.dx.join(", "));
@@ -1849,8 +1977,8 @@ function buildSummary(A,M,R,opt){
     docs:{basic:null, sebu:null, rx:null},
     rows:[],            /* 기본진료정보 행(없으면 세부·처방으로 만든 대체 행) */
     A:null, R:null, rep:null, auto:null,
-    fileName:"", busy:false, strict:false,
-    group:"all", src:"all", sortDesc:true, query:"", shown:40, maskNameOn:true, softOpen:false, exclOpen:false,
+    fileName:"", busy:false, strict:true,
+    group:"all", src:"all", sortDesc:true, query:"", shown:40, maskNameOn:true, softOpen:false, restOpen:false, exclOpen:false,
     M:{surgery:"unknown", surgeryDate:"", recheck:"unknown", med30:"unknown", med:"unknown",
        suspect:"unknown", cancer:"unknown", major:"unknown", treat7:"unknown"}
   };
@@ -2088,7 +2216,8 @@ function buildSummary(A,M,R,opt){
     if(state.docs.sebu) srcs.push("세부 "+state.docs.sebu.rows.length.toLocaleString());
     if(state.docs.rx) srcs.push("처방 "+state.docs.rx.rows.length.toLocaleString());
     $("reportNote").innerHTML="기준일 <b>"+state.A.baseStr+"</b>"+(srcs.length?" · "+srcs.join(" · "):"")+
-      "<br>같은 날 같은 요양기관 방문은 한 줄로 묶었습니다. 병원·약국 이름은 빼고 <b>날짜·병명·상병코드·치료내용</b>만 표시합니다. ‘확인’은 청구 기록만으로 단정할 수 없어 소견서가 필요한 항목입니다.";
+      "<br>병원·약국 이름은 빼고 <b>날짜·병명·상병코드·치료내용</b>만 표시합니다. ‘확인’은 소견서가 필요한 항목입니다."+
+      "<br><b>7일↑ 통원·30일↑ 투약</b>은 위 ‘고지 대상’, <b>7일 미만·30일 미만</b>은 맨 아래 ‘나머지’에 따로 모았습니다.";
   }
 
   /* ── 고지 대상 리스트 ── */
@@ -2100,15 +2229,16 @@ function buildSummary(A,M,R,opt){
   function itemHTML(it){
     var cls=it.level==="strong"?"strong":"check";
     /* 요약 카드는 날짜 · 병명 · 주상병코드 · 치료내용만 — 병원·약국 이름은 넣지 않는다 */
-    var head="<div class='rtop'><span class='rdate'>"+it.date+
-      (it.dateFrom&&it.dateFrom!==it.date?"~"+it.dateFrom:"")+"</span></div>";
+    var head=(it.dateFrom&&it.dateFrom!==it.date)?(it.dateFrom+"~"+it.date):
+      (it.fromDate&&it.fromDate!==it.date)?(it.fromDate+"~"+it.date):it.date;
+    var head2="<div class='rtop'><span class='rdate'>"+head+"</span></div>";
     var nm="";
     if(it.kind==="drug"){
       var d=it.drug;
       nm="<div class='rname'>"+(d.short||d.label)+
         (d.ingr?" <span class='cd'>"+d.ingr+"</span>":"")+
         (d.multi?" <span class='cd'>"+d.n+"종</span>":"")+"</div>";
-      nm+="<div class='rdetail'>"+(d.multi?("단일 최대 "+d.max+"일"):("총 "+d.days+"일 · "+d.n+"회 처방"+(d.max>=30?" · 단일 최대 "+d.max+"일":"")))+
+      nm+="<div class='rdetail'>"+(d.multi?(drugWhen(d)):("총 "+d.days+"일 · "+d.n+"회 처방"+(d.max>=30?" · 단일 최대 "+d.max+"일":((d.runMax>=30)?" · 연속 "+d.runMax+"일":""))))+
         (d.classes&&d.classes.length?" · "+d.classes.join(", "):"")+"</div>";
     }else{
       if(it.dx&&it.dx.length){
@@ -2131,29 +2261,126 @@ function buildSummary(A,M,R,opt){
         nm+="<div class='rdetail'>"+det.join(" · ")+"</div>";
     }
     var why="<div class='rwhy'>"+it.reasons.map(reasonChip).join("")+"</div>";
-    return "<div class='ritem "+cls+"'>"+head+nm+why+"</div>";
+    return "<div class='ritem "+cls+"'>"+head2+nm+why+"</div>";
   }
 
   function renderReport(){
     var rep=state.rep; if(!rep) return;
     var list=$("reportList");
-    var strong=rep.items.filter(function(x){return x.level==="strong";});
-    var check=rep.items.filter(function(x){return x.level==="check";});
-    $("heroNum").innerHTML=strong.length+"<small>건</small>";
-    $("heroSub").innerHTML="확인 필요 "+check.length+"건 · 3개월 통원 "+rep.soft.length+"건 · 제외 "+rep.excl.length+"건";
+    /* 7일↑ 통원 · 30일↑ 투약은 위 전용 구역에만, 나머지는 ‘그 밖의 고지 항목’에 */
+    var t7=rep.items.filter(function(x){return x.kind==="treat7";});
+    var d30=rep.items.filter(function(x){return x.kind==="drug"&&x.reasons.indexOf("drug30")>=0;});
+    var rest=rep.items.filter(function(x){ return x.kind!=="treat7" && !(x.kind==="drug"&&x.reasons.indexOf("drug30")>=0); });
+    var strong=rest.filter(function(x){return x.level==="strong";});
+    var check=rest.filter(function(x){return x.level==="check";});
+    var restN=(rep.restTreat?rep.restTreat.length:0)+(rep.restDrugs?rep.restDrugs.length:0);
 
+    $("heroNum").innerHTML=(strong.length+d30.length)+"<small>건</small>";
+    $("heroSub").innerHTML="확인 필요 "+(check.length+t7.length)+"건 · 3개월 통원 "+rep.soft.length+"건 · 참고 "+restN+"건";
+
+    /* ── 전용 구역: 고지 대상 (7일↑ 통원 · 30일↑ 투약) ── */
+    render730(t7, d30);
+
+    $("mainN").textContent="반드시 고지 "+strong.length+" · 확인 "+check.length+"건";
     var html="";
-    if(!rep.items.length){
-      html="<p class='emptylist'>고지할 항목이 없습니다. 5년 이내 입원·수술·중대질병·30일 이상 투약이 잡히지 않았습니다.</p>";
+    if(!rest.length){
+      html="<p class='emptylist'>입원·수술·중대질병·검사 등에 걸린 항목이 없습니다.</p>";
     }else{
-      html=rep.items.map(itemHTML).join("");
+      html=rest.map(itemHTML).join("");
     }
     list.innerHTML=html;
 
-    $("softLabel").innerHTML="3개월 이내 단순 통원 <b>"+rep.soft.length+"건</b> (표준체 ① 치료·투약)";
-    $("exclLabel").innerHTML="제외 항목 <b>"+rep.excl.length+"건</b> (5년 초과·단순 통원·약국 조제 등)";
+    $("softLabel").innerHTML="3개월 이내 통원 <b>"+rep.soft.length+"건</b> (① 치료·투약)";
+    $("restLabel").innerHTML="나머지 통원·투약 <b>"+restN+"건</b> (고지 대상 아님)";
+    $("exclLabel").innerHTML="5년 초과 기록 <b>"+rep.excl.length+"건</b>";
+    $("btnExcl").style.display=rep.excl.length?"":"none";
+    if(!rep.excl.length){ state.exclOpen=false; $("exclBody").hidden=true; }
     if(state.softOpen) renderSoft();
+    if(state.restOpen) renderRest();
     if(state.exclOpen) renderExcl();
+  }
+
+  /* ‘단일 99일 처방’ / ‘연속 82일 복용’ — 기준에 따라 표기를 바꾼다 */
+  function drugWhen(d){
+    d=d||{};
+    if(d.max>=30) return "단일 "+d.max+"일";
+    var r=d.runMax||0;
+    return (r>=30? "연속 "+r+"일" : "최대 "+(d.max||0)+"일");
+  }
+
+  /* 7일↑ 통원 · 30일↑ 투약 전용 구역 — 고지 대상만, 한 줄씩 */
+  function render730(t7, d30){
+    var box=$("grp730Body"), grp=$("grp730");
+    var total=t7.length+d30.length;
+    $("grp730N").textContent=total?total+"건":"없음";
+    grp.className="grp"+(total?"":" none");
+    if(!total){
+      box.innerHTML="<p class='gempty'>5년 안에 7일 이상 통원·30일 이상 투약이 잡히지 않았습니다.</p>";
+      return;
+    }
+    function row(dateA, dateB, name, sub, val, val2){
+      return "<div class='grow'><div class='gl'>"+
+        "<span class='gd'>"+dateA+(dateB&&dateB!==dateA?" ~ "+dateB:"")+"</span>"+
+        "<span class='gn'>"+name+(sub?" <i class='cd'>"+sub+"</i>":"")+"</span></div>"+
+        "<div class='gv'>"+val+(val2?"<small>"+val2+"</small>":"")+"</div></div>";
+    }
+    var h="";
+    h+="<div class='gsub'><div class='gsub-h'><span class='t'>7일 이상 통원 (5년)</span><span class='s'>"+t7.length+"건</span></div>";
+    if(t7.length){
+      t7.forEach(function(it){
+        var nm=it.dxName||(it.dx&&it.dx[0])||"진료";
+        var sub=it.code?kcdDisp(it.code):"";
+        h+=row(it.fromDate||it.date, it.date, nm, sub,
+               "누적 "+(it.cumDays||it.days)+"일", (it.cumCount>1?it.cumCount+"회":""));
+      });
+    }else{
+      h+="<p class='gempty'>해당 없음</p>";
+    }
+    h+="</div>";
+    h+="<div class='gsub'><div class='gsub-h'><span class='t'>30일 이상 투약 (5년)</span><span class='s'>"+d30.length+"종</span></div>";
+    if(d30.length){
+      d30.forEach(function(it){
+        var d=it.drug||{};
+        var nm=(d.multi&&d.firstShort)?(d.firstShort+" 외 "+d.n+"종"):(d.short||d.label||"약");
+        var cls=(d.classes&&d.classes.length)?d.classes[0]:"";
+        h+=row(it.dateFrom||it.date, it.date, nm, cls,
+               drugWhen(d),
+               (d.multi?d.n+"종":(d.n>1?d.n+"회":"")));
+      });
+    }else{
+      h+="<p class='gempty'>해당 없음</p>";
+    }
+    h+="</div>";
+    box.innerHTML=h;
+  }
+
+  /* 나머지 통원·투약 — 고지 대상 아님(참고용), 기본은 접힌 상태 */
+  function renderRest(){
+    var rep=state.rep;
+    var t=rep.restTreat||[], d=rep.restDrugs||[];
+    var box=$("restBody");
+    var LIM=10;
+    var h="<p class='exlist'>5년 안 <b>7일 미만 통원 "+t.length+"건</b> · <b>30일 미만 투약 "+d.length+"종</b>입니다. 보험사에 알릴 항목이 아닙니다(3개월 이내 진료·10대질병·입원·수술·30일↑ 투약은 위 ‘고지 대상’에 들어 있습니다).</p>";
+    if(t.length){
+      h+="<div class='gsub-h' style='margin-top:10px'><span class='t'>7일 미만 통원</span><span class='s'>"+t.length+"건</span></div>";
+      h+="<div class='restlist'>"+t.slice(0,LIM).map(function(x){
+        return "<div class='grow'><div class='gl'><span class='gd'>"+x.date+"</span>"+
+          "<span class='gn'>"+((x.names&&x.names.length)?x.names.join(", "):"진료(진단명 없음)")+"</span></div>"+
+          "<div class='gv'>"+(x.days>1?x.days+"일":"")+"</div></div>";
+      }).join("")+"</div>";
+      if(t.length>LIM) h+="<p class='restmore'>외 "+(t.length-LIM)+"건</p>";
+    }
+    if(d.length){
+      h+="<div class='gsub-h' style='margin-top:12px'><span class='t'>30일 미만 투약</span><span class='s'>"+d.length+"종</span></div>";
+      h+="<div class='restlist'>"+d.slice(0,LIM).map(function(x){
+        return "<div class='grow'><div class='gl'><span class='gd'>"+x.first+" ~ "+x.last+"</span>"+
+          "<span class='gn'>"+drugShort(x.label)+(x.ingr?" <i class='cd'>"+x.ingr+"</i>":"")+"</span></div>"+
+          "<div class='gv'>최대 "+x.max+"일<small>"+x.n+"회</small></div></div>";
+      }).join("")+"</div>";
+      if(d.length>LIM) h+="<p class='restmore'>외 "+(d.length-LIM)+"종</p>";
+    }
+    if(!t.length && !d.length) h="<p class='exlist'>해당 없음</p>";
+    box.innerHTML=h;
   }
 
   function renderSoft(){
@@ -2200,7 +2427,8 @@ function buildSummary(A,M,R,opt){
     var recLabel=R.recommended.label;
     $("recLine").innerHTML="추천: <span>"+recLabel+"</span>"+
       (R.recommended.type==="grade"?" <small>통과한 등급 중 보험료가 가장 낮은 쪽입니다.</small>":
-       (R.recommended.type==="none"?" <small>3개월 소견 또는 5년 중대질병에 걸려 있어 무심사·고지 후 할증/부담보 심사가 필요합니다.</small>":
+       (R.recommended.type==="none"?" <small>3개월 소견 또는 5년 중대질병에 걸려 있어 무심사·고지 후 할증/부담보 심사가 필요합니다.</small>"+
+         (R.alt?"<small>→ 질병확정진단·의심소견을 묻지 않는 상품이면 <b>"+R.alt+"</b> 등급이 통과합니다(아래 스위치를 끄면 다시 계산).</small>":""):
         " <small>고지할 항목이 없습니다. 일반심사 견적을 먼저 받아보세요.</small>"));
 
     var wb=$("warnBox");
@@ -2235,7 +2463,10 @@ function buildSummary(A,M,R,opt){
       (q1hit
         ? "진료 <span class='em'>"+A.m3.count+"건</span>(외래 "+A.m3treatCount+"·약국 "+A.m3.pharmacy+"), 내원일수 "+A.m3.days+
           "일, 입원 "+A.m3.admits+"건."+(auto.med?"<br>상시 복용이 의심되는 약이 잡혔습니다: <span class='em'>"+auto.medLabel+"</span>":"")+
-          "<br>표준체 ①번은 <span class='em'>‘치료·투약’ 해당</span>입니다. 간편체 3개월 문항은 <span class='em'>입원·수술·추가검사 필요소견</span>만 묻습니다."
+          "<br>표준체 ①번은 <span class='em'>‘치료·투약’ 해당</span>입니다. 간편체 3개월 문항은 "+
+          (state.strict
+            ? "입원·수술·추가검사에 <span class='em'>질병확정진단·의심소견까지</span> 5가지를 봅니다."
+            : "<span class='em'>입원·수술·추가검사 필요소견</span>만 봅니다(스위치 꺼짐).")
         : "3개월 이내 청구 내역이 없습니다.")+
       "</p>"+
       "<div class='manual'>"+
@@ -2277,21 +2508,19 @@ function buildSummary(A,M,R,opt){
       "<div class='md'><input type='date' id='surgeryDate' value='"+M.surgeryDate+"' aria-label='수술일'></div></div></div>");
 
     /* ④ 7일/30일/10대 */
-    var cumTop=A.cum7.slice(0,3);
-    var hit4=eff(M,"treat7",auto)||eff(M,"med30",auto)||A.ten.length>0;
+    var rep=state.rep||{};
+    var t7n=(rep.items||[]).filter(function(x){ return x.kind==="treat7"; }).length;
+    var d30n=(rep.items||[]).filter(function(x){ return x.kind==="drug" && x.reasons.indexOf("drug30")>=0; }).length;
+    var hit4=t7n>0||d30n>0||A.ten.length>0||eff(M,"treat7",auto)||eff(M,"med30",auto);
     out.push("<div class='qitem "+(hit4?"hit":"maybe")+"'>"+
       "<div class='qtop'><span class='qtag'>④</span>"+
       "<span class='qt'>최근 5년 7일↑ 치료 · 30일↑ 투약</span>"+
       "<span class='qres "+(hit4?"hit":"maybe")+"'>"+(hit4?"해당":"확인 필요")+"</span></div>"+
       "<p class='qev'><span class='qauto'>자동</span>"+
-      "단일 청구 7일 이상 <span class='em'>"+A.single7.length+"건</span>. 동일질병 누적 내원일수 7일 이상 <span class='em'>"+A.cum7.length+"종</span>"+
-      (cumTop.length?" ("+cumTop.map(function(g){ return dxNameClean(g.dx)+" "+g.days+"일"; }).join(", ")+")":"")+
-      "."+
-      (auto.med30?"<br>처방조제에서 <span class='em'>30일 이상 투약</span>이 잡혔습니다: "+auto.med30Label:"")+
-      (auto.treat7?"<br>동일질환 누적 7일 이상: <span class='em'>"+auto.treat7Label+"</span>":"")+
-      "<br><span class='dim'>‘계속하여 7일 이상’은 같은 원인으로 치료를 시작해 끝낸 기간입니다. 누적 내원일수는 참고값입니다.</span></p>"+
+      "5년 안 <span class='em'>7일↑ 통원 "+t7n+"건</span> · <span class='em'>30일↑ 투약 "+d30n+"종</span> · 10대질병 "+
+      (A.ten.length?A.ten.length+"건":"없음")+".<br>"+
+      "<span class='dim'>2번 ‘고지 대상’에 한 줄씩 모아 두었습니다. 누적 통원일수는 같은 상병 기준으로 합산한 참고값입니다.</span></p>"+
       "<div class='manual'>"+
-      (auto.treat7?autoNote(auto.treat7Label):"")+
       "<div class='ml'><span class='q'>확인</span>같은 질병으로 계속 7일 이상 치료했나요?</div>"+seg3("treat7",M.treat7)+
       "<div class='ml' style='margin-top:8px'><span class='q'>확인</span>계속하여 30일 이상 투약했나요?</div>"+
       (auto.med30?autoNote(auto.med30Label):"")+seg3("med30",M.med30)+"</div></div>");
@@ -2385,7 +2614,7 @@ function buildSummary(A,M,R,opt){
       return "<div class='ritem "+cls+"'><div class='rtop'><span class='rdate'>"+g.first+"~"+g.last+"</span>"+
         "<span class='rhosp'>"+(g.hosp||[]).slice(0,2).join("·")+"</span></div>"+
         "<div class='rname' style='font-size:12.5px'>"+g.label+(g.ingr?" <span class='cd'>"+g.ingr+"</span>":"")+"</div>"+
-        "<div class='rdetail'>총 "+g.days+"일 · "+g.n+"회"+(g.max>=30?" · 단일 최대 "+g.max+"일":"")+
+        "<div class='rdetail'>총 "+g.days+"일 · "+g.n+"회"+(g.max>=30?" · 단일 최대 "+g.max+"일":((g.runMax>=30)?" · 연속 "+g.runMax+"일":""))+
         (g.classes.length?" / "+g.classes.join(", "):"")+"</div>"+
         "<div class='rwhy'><span class='why"+(cls==="check"?" chk":"")+"'>"+badge+"</span></div></div>";
     }
@@ -2396,10 +2625,10 @@ function buildSummary(A,M,R,opt){
         "<div class='rlist'>"+arr.map(function(g){ return row(g,badge,cls); }).join("")+"</div>";
     }
     var html="";
-    html+=block("30일 이상 처방 (④ 30일↑ 투약)", long30,
-      "한 번에 30일 이상 나온 처방입니다. 같은 약을 이어 받았다면 ‘계속 30일 이상 투약’에 해당합니다.", "30일 이상 투약", "strong");
+    html+=block("30일 이상 투약 (④ 30일↑ 투약)", long30,
+      "한 번에 30일 이상 처방됐거나, 같은 약을 끊기지 않고 이어 받아 합산 30일 이상이 된 경우입니다.", "30일 이상 투약", "strong");
     var chronOnly=chronic.filter(function(g){ return long30.indexOf(g)<0; });
-    html+=block("상시 복용 의심 (① 혈압·당뇨·정신·항응고 등)", chronOnly,
+    html+=block("상시 복용 의심 (① 혈압·당뇨·정신·마약류·각성제 등)", chronOnly,
       "상시 복용 약으로 분류되는 성분이 30일 이상 또는 3회 이상 처방됐습니다.", "상시 복용 의심", "strong");
     html+=block("장기 복용 (확인)", longterm,
       "3회 이상·90일 넘게 이어졌습니다. ‘계속 30일 이상 투약’인지 확인해 보세요.", "장기 복용", "check");
@@ -2510,7 +2739,8 @@ function buildSummary(A,M,R,opt){
       " / 세부 "+Number(state.docs.sebu?state.docs.sebu.rows.length:0).toLocaleString()+
       " / 처방 "+Number(state.docs.rx?state.docs.rx.rows.length:0).toLocaleString();
     $("tabNote").innerHTML="입원 = 기본진료의 입원 기록 · 수술 = 세부진료에서 수술로 분류된 항목 · 처방 = 처방조제 약품 줄 · 통원 = 기본진료의 외래 방문. "+
-      "세부진료의 검사·처치·조제료 상세 <b>"+(cnt.seb||0).toLocaleString()+"건</b>은 ’전체’ 탭에서 볼 수 있습니다.";
+      "세부진료의 검사·처치·조제료 상세 <b>"+(cnt.seb||0).toLocaleString()+"건</b>은 ’전체’ 탭에서 볼 수 있습니다. "+
+      "5년 7일 이상 통원·30일 이상 투약은 2번 ‘고지 대상’에 따로 모았습니다.";
   }
 
   document.querySelectorAll("#tabs4 button").forEach(function(b){
@@ -2538,6 +2768,13 @@ function buildSummary(A,M,R,opt){
     $("softAr").textContent=state.softOpen?"접기 ▴":"펼치기 ▾";
     if(state.softOpen) renderSoft();
   });
+  $("btnRest").addEventListener("click",function(){
+    state.restOpen=!state.restOpen;
+    $("restBody").hidden=!state.restOpen;
+    this.setAttribute("aria-expanded",String(state.restOpen));
+    $("restAr").textContent=state.restOpen?"접기 ▴":"펼치기 ▾";
+    if(state.restOpen) renderRest();
+  });
   $("btnExcl").addEventListener("click",function(){
     state.exclOpen=!state.exclOpen;
     $("exclBody").hidden=!state.exclOpen;
@@ -2557,7 +2794,7 @@ function buildSummary(A,M,R,opt){
     if(!state.A) return "";
     if(state.rep){
       return buildReportText(state.rep, state.A, state.M, state.R,
-        {docs:state.docs, maskHospital:false});
+        {docs:state.docs, maskHospital:false, strict:state.strict});
     }
     return buildSummary(state.A,state.M,state.R,{fileName:state.fileName});
   }
@@ -2604,10 +2841,14 @@ function buildSummary(A,M,R,opt){
     state.docs={basic:null,sebu:null,rx:null};
     state.rows=[]; state.A=null; state.R=null; state.rep=null; state.auto=null;
     state.fileName=""; state.shown=40; state.group="all"; state.src="all"; state.sortDesc=true;
-    state.query=""; state.strict=false;
+    state.query=""; state.strict=true;
     state.M={surgery:"unknown",surgeryDate:"",recheck:"unknown",med30:"unknown",med:"unknown",
              suspect:"unknown",cancer:"unknown",major:"unknown",treat7:"unknown"};
-    $("strictSw").setAttribute("aria-pressed","false");
+    state.softOpen=false; state.restOpen=false; state.exclOpen=false;
+    $("softBody").hidden=true; $("restBody").hidden=true; $("exclBody").hidden=true;
+    $("softAr").textContent="펼치기 ▾"; $("restAr").textContent="펼치기 ▾"; $("exclAr").textContent="펼치기 ▾";
+    $("strictSw").setAttribute("aria-pressed","true");
+    $("btnExcl").style.display="";
     $("status").hidden=true; $("progress").hidden=true;
     $("resultWrap").hidden=true; $("search").value="";
     $("docList").hidden=true; $("docList").innerHTML="";
@@ -2628,6 +2869,7 @@ function buildSummary(A,M,R,opt){
   window.PDFA={parsePage:parsePage, parseTablePage:parseTablePage, analyze:analyze, judge:judge,
     buildSummary:buildSummary, buildReport:buildReport, buildReportText:buildReportText,
     autoFlags:autoFlags, classifyItem:classifyItem, detectType:detectType,
+    drugClass:drugClass, longestRun:longestRun,
     state:state, recompute:recompute, runsFromItems:runsFromItems, maskName:maskName,
     allRows:function(){ return allRows(); }};
 })();

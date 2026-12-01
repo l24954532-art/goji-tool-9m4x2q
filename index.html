@@ -2266,7 +2266,7 @@ function buildSummary(A,M,R,opt){
       "<p class='qev'><span class='qauto'>자동</span>"+
       (A.admits.length
         ? "입원 <span class='em'>"+A.admits.length+"건</span>, 가장 최근 <span class='em'>"+A.lastAdmit+"</span>("+bandLab+").<br>"+
-          A.admits.slice(0,3).map(function(r){ return "· "+r.date+" "+r.hospital+(r.dept?" "+r.dept:"")+" — "+dxNameClean(r.dx); }).join("<br>")
+          A.admits.slice(0,3).map(function(r){ return "· "+r.date+" — "+dxNameClean(r.dx); }).join("<br>")
         : "5년 이내 입원 청구가 없습니다.")+
       (surg?"<br>세부진료에서 수술 기록: <span class='em'>"+auto.surgeryDate+" "+auto.surgeryItem+"</span>":"")+
       "<br><span class='dim'>수술 기록이 없어도 소견서에 수술 이력이 있으면 고지 대상입니다.</span></p>"+

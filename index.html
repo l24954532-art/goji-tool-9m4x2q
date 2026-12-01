@@ -2087,7 +2087,13 @@ function buildSummary(A,M,R,opt){
         if(it.detail&&it.detail.length){
           var d0=String(it.detail[0]);
           var m=/^(\d+회)\s*\(예:\s*(.+?)\)$/.exec(d0);
-          meta.push(m ? (cut(m[2],26)+" · "+m[1]) : cut(d0.split(" (")[0],26));
+          if(m){
+            /* ‘25회 (예: 복합레진충전(...)-1면)’ → ‘복합레진충전 · 25회’ */
+            var smp=m[2].indexOf("(")>=0 ? m[2].split("(")[0] : m[2];
+            meta.push(cut(smp,26)+" · "+m[1]);
+          }else{
+            meta.push(cut(d0.split(" (")[0],26));
+          }
         }
         if(it.days>1) meta.push("치료 "+it.days+"일");
       }

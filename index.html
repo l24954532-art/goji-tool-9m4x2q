@@ -1430,6 +1430,7 @@ function buildReport(docs, A, base){
        7일 이상(누적 포함)은 아래 treat7에서 따로 모은다. */
     if(e.days>=7) return;
     if(!e.dx.length && /약국/.test(e.hosp||"")) return;   /* 약국 조제 줄은 통원이 아니다 */
+    if(!e.src.basic) return;                               /* 기본진료가 없으면 처방 줄을 통원으로 세지 않는다 */
     var inCum7=false;
     for(var di=0; di<e.dx.length; di++){ if(cum7set[normCode(e.dx[di].code)+"|"+e.dx[di].name]){ inCum7=true; break; } }
     if(inCum7) return;

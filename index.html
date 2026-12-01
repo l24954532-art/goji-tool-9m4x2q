@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 고지분석기 v1.0.4 (2026-12-01) — 핵심 요약 2탭 · 고지 항목을 입원/수술/7일↑통원/30일↑투약/확인필요로 분리 -->
+<!-- 고지분석기 v1.0.5 (2026-12-01) — + PDF 더 추가하기 버튼 · 핵심 요약 2탭 · 고지 항목을 입원/수술/7일↑통원/30일↑투약/확인필요로 분리 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -55,6 +55,9 @@ body{
 .drop .t{display:block; font-size:16px; font-weight:800; color:var(--navy);}
 .drop .d{display:block; font-size:12.5px; color:var(--ink3); margin-top:6px; line-height:1.5;}
 .drop input{display:none;}
+/* 카드가 숨겨져도 열려야 하는 파일 선택창 — 화면 밖에 두고 클릭만 받는다 */
+.fileonly{position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
 .prog{margin-top:16px;}
 .prog .bar{height:6px; border-radius:99px; background:#e9edf3; overflow:hidden;}
 .prog .bar i{display:block; height:100%; width:0; background:var(--teal); transition:width .2s;}
@@ -71,7 +74,11 @@ body{
 #docList .docr .dk{font-weight:800; color:var(--navy); font-size:13.5px;}
 #docList .docr .dv{color:var(--ink3); font-size:13px; font-weight:600;}
 .linkbtn{display:block; margin:14px 0 0; width:100%; border:0; background:#f1f4f9; color:var(--ink2);
-  font-family:inherit; font-size:14px; font-weight:700; padding:13px; border-radius:12px;}
+  font-family:inherit; font-size:14px; font-weight:700; padding:13px; border-radius:12px; cursor:pointer;}
+.linkbtn.add{background:var(--navy); color:#fff; font-size:15px; padding:15px;}
+.linkbtn.add + .linkbtn{margin-top:8px;}
+.addnote{margin:12px 0 0; font-size:12.5px; color:var(--ink3); line-height:1.5; text-align:center;}
+.addnote b{color:var(--navy);}
 
 /* ── 2탭 ── */
 .segwrap{position:sticky; top:0; z-index:20; background:var(--bg); padding:8px 0 12px; margin-top:-4px;}
@@ -245,23 +252,27 @@ body{
     <label class="drop" id="drop" for="fileInput">
       <span class="ic">📄</span>
       <span class="t">PDF 고르기</span>
-      <span class="d">기본진료 · 세부진료 · 처방조제<br>일부만 넣어도 됩니다</span>
-      <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple>
+      <span class="d">기본진료 · 세부진료 · 처방조제<br>길게 눌러 여러 개 선택하거나, 1개씩 이어서 추가해도 됩니다</span>
     </label>
-    <div class="prog" id="progress" hidden>
-      <div class="bar"><i id="progBar"></i></div>
-      <p id="progText">PDF 여는 중…</p>
-    </div>
-    <p class="status" id="status" hidden></p>
     <div class="field">
       <label for="baseDate">기준일</label>
       <input type="date" id="baseDate">
     </div>
   </section>
 
+  <!-- 파일 선택창은 카드 밖에 둡니다(로드 카드의 추가 버튼에서도 열어야 함) -->
+  <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple class="fileonly">
+
+  <div class="prog" id="progress" hidden>
+    <div class="bar"><i id="progBar"></i></div>
+    <p id="progText">PDF 여는 중…</p>
+  </div>
+  <p class="status" id="status" hidden></p>
+
   <section class="card" id="loadedCard" hidden>
     <div id="docList"></div>
-    <button class="linkbtn" type="button" id="btnChange">PDF 바꾸기</button>
+    <button class="linkbtn add" type="button" id="btnAdd">+ PDF 더 추가하기</button>
+    <button class="linkbtn" type="button" id="btnChange">전체 다시 고르기</button>
   </section>
 
   <!-- ══ 결과 ══ -->
@@ -1793,19 +1804,27 @@ function buildSummary(A,M,R,opt){
     if(fs && fs.length) handleFiles(fs);
   });
   input.addEventListener("change",function(){
-    if(input.files && input.files.length) handleFiles(input.files);
+    var picked=[], i;
+    for(i=0;i<(input.files?input.files.length:0);i++) picked.push(input.files[i]);
+    input.value="";            /* 같은 파일을 다시 골라도 change 가 오도록 */
+    if(picked.length) handleFiles(picked);
   });
-  $("btnChange").addEventListener("click",function(){
-    input.value=""; $("loadedCard").hidden=true; $("uploadCard").hidden=false;
+  $("btnAdd").addEventListener("click",function(){
+    if(state.busy){ toast("PDF 읽는 중입니다"); return; }
+    setStatus(null); input.value=""; input.click();
   });
+  $("btnChange").addEventListener("click",function(){ resetAll(); });
 
   function renderDocs(){
-    var html="";
+    var html="", missing=[];
     ["basic","sebu","rx"].forEach(function(t){
       var d=state.docs[t];
+      if(!d) missing.push(SRC_LABEL[t]);
       html+="<div class='docr'><span class='dk'>"+SRC_LABEL[t]+"</span><span class='dv'>"+
         (d ? d.rows.length.toLocaleString()+"건 · "+d.pages+"쪽" : "없음")+"</span></div>";
     });
+    if(missing.length) html+="<p class='addnote'>"+missing.join(" · ")+
+      " 는 아직 없어요. <b>+ PDF 더 추가하기</b>로 이어서 넣으면 한 번에 계산됩니다.</p>";
     $("docList").innerHTML=html;
   }
 
@@ -1818,10 +1837,11 @@ function buildSummary(A,M,R,opt){
       setStatus("err","<b>PDF가 아닙니다.</b> 심평원에서 받은 PDF를 골라 주세요.");
       return;
     }
+    var wasEmpty=!state.docs.basic && !state.docs.sebu && !state.docs.rx;
     state.busy=true;
     setStatus(null);
     $("progress").hidden=false; $("progBar").style.width="0%"; $("progText").textContent="PDF 여는 중…";
-    $("resultWrap").hidden=true;
+    if(wasEmpty) $("resultWrap").hidden=true;
 
     var loaded=[], failed=[];
     try{
@@ -1841,25 +1861,47 @@ function buildSummary(A,M,R,opt){
         setStatus("err","<b>읽을 수 있는 PDF가 없습니다.</b><br>"+(failed.length?failed.join("<br>"):"파일을 확인해 주세요."));
         return;
       }
-      var dupes=[];
+      var dupes=[], added=[];
       loaded.forEach(function(r){
-        if(state.docs[r.type]) dupes.push(SRC_LABEL[r.type]);
-        state.docs[r.type]={name:r.name, pages:r.pages, rows:r.rows, type:r.type};
+        var cur=state.docs[r.type];
+        if(cur && cur.name===r.name && cur.pages===r.pages && cur.rows.length===r.rows.length){
+          dupes.push(SRC_LABEL[r.type]); return;
+        }
+        if(cur){
+          /* 같은 종류를 또 넣으면 기존 내역 뒤에 이어 붙입니다 */
+          state.docs[r.type]={name:r.name, pages:cur.pages+r.pages,
+                              rows:cur.rows.concat(r.rows), type:r.type};
+        }else{
+          state.docs[r.type]={name:r.name, pages:r.pages, rows:r.rows, type:r.type};
+        }
+        added.push(SRC_LABEL[r.type]);
       });
-      state.fileName=loaded.map(function(r){ return r.name; }).join(" · ");
+      state.fileName=[state.fileName].concat(loaded.map(function(r){ return r.name; }))
+        .filter(function(x){ return !!x; }).join(" · ");
       renderDocs();
       refresh();
       $("uploadCard").hidden=true;
       $("loadedCard").hidden=false;
-      setTab("sum");
+      if(wasEmpty) setTab("sum");
       var total=0;
       ["basic","sebu","rx"].forEach(function(t){ if(state.docs[t]) total+=state.docs[t].rows.length; });
-      setStatus("ok","<b>"+total.toLocaleString()+"건</b>을 읽었습니다"+
+      var missing=[];
+      ["basic","sebu","rx"].forEach(function(t){ if(!state.docs[t]) missing.push(SRC_LABEL[t]); });
+      setStatus("ok", (added.length
+          ? (wasEmpty ? "<b>PDF "+loaded.length+"개</b>를 읽었습니다"
+                      : "<b>"+added.join(" · ")+"</b>를 더했습니다")
+          : "이미 넣은 PDF입니다")+
+        "<br>3종 합계 <b>"+total.toLocaleString()+"행</b> · 고지 항목 <b>"+state.rep.items.length+"건</b>"+
+        (missing.length?"<br>빠진 종류: "+missing.join(" · ")+" — + PDF 더 추가하기로 이어서 넣을 수 있어요":"")+
+        (dupes.length?"<br>이미 넣은 파일: "+dupes.join(", "):"")+
         (failed.length?"<br>못 읽은 파일: "+failed.join(" / "):""));
-      setTimeout(function(){
-        var el=$("resultWrap");
-        if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
-      }, 250);
+      if(added.length){
+        if(wasEmpty) setTimeout(function(){
+          var el=$("resultWrap");
+          if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+        }, 250);
+        else toast(added.join(" · ")+"를 더했습니다");
+      }
     }catch(e){
       $("progress").hidden=true;
       setStatus("err","<b>PDF를 여는 중 문제가 생겼습니다.</b><br>"+esc(e&&e.message||e));
@@ -2466,7 +2508,8 @@ function buildSummary(A,M,R,opt){
     toast("CSV로 내려받았습니다");
   });
 
-  $("btnReset").addEventListener("click",function(){
+  /* 전체 다시 고르기 · 다시 하기가 같은 초기화를 쓴다 */
+  function resetAll(){
     state.docs={basic:null,sebu:null,rx:null};
     state.rows=[]; state.A=null; state.R=null; state.rep=null; state.auto=null;
     state.fileName=""; state.shown=30; state.group="all"; state.sortDesc=true; state.strict=true;
@@ -2482,7 +2525,8 @@ function buildSummary(A,M,R,opt){
     $("btnSort").setAttribute("aria-pressed","false"); $("sortLabel").textContent="최신순 ↓";
     input.value="";
     window.scrollTo({top:0,behavior:"smooth"});
-  });
+  }
+  $("btnReset").addEventListener("click",function(){ resetAll(); });
 
   /* ---------- 기준일 ---------- */
   (function initDate(){

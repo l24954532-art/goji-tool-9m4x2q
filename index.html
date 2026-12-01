@@ -283,17 +283,35 @@
   .fam{display:inline-block; font-size:10px; font-weight:900; padding:2px 6px; border-radius:5px; background:var(--no-bg); color:var(--no);}
   .fam.mid{background:var(--warn-bg); color:var(--warn);}
 
-  /* 진료내역 */
-  .tbar{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;}
-  .tbar button{
-    border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:7px 11px; min-height:36px;
+  /* 진료내역 — 입원·수술·처방·통원 탭 */
+  .tabs4{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-bottom:9px;}
+  .tabs4 button{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    border:1.5px solid var(--line); background:#fff; border-radius:11px; padding:8px 2px; min-height:52px;
+    font-family:inherit; cursor:pointer;
+  }
+  .tabs4 .tl{font-size:12.5px; font-weight:800; color:var(--ink-2); letter-spacing:-.3px;}
+  .tabs4 .tc{font-size:10.5px; font-weight:900; color:var(--ink-3); background:#f1f5f9; border-radius:6px; padding:1px 5px;}
+  .tabs4 button[aria-pressed="true"]{background:var(--navy); border-color:var(--navy);}
+  .tabs4 button[aria-pressed="true"] .tl{color:#fff;}
+  .tabs4 button[aria-pressed="true"] .tc{background:rgba(255,255,255,.24); color:#fff;}
+  .ltools{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:9px;}
+  .sortbtn{
+    flex:none; display:inline-flex; align-items:center; gap:5px; min-height:40px; padding:0 12px;
+    border:1.5px solid var(--line); background:#fff; border-radius:999px;
     font-family:inherit; font-size:12px; font-weight:800; color:var(--ink-2); cursor:pointer;
   }
-  .tbar button[aria-pressed="true"]{background:var(--navy); border-color:var(--navy); color:#fff;}
-  .tbar input[type=search]{
+  .sortbtn[aria-pressed="true"]{background:#eef2ff; border-color:var(--navy); color:var(--navy);}
+  .srcsel{
+    flex:none; min-height:40px; padding:0 6px; border:1.5px solid var(--line); border-radius:10px;
+    font-family:inherit; font-size:12px; font-weight:700; color:var(--ink-2); background:#fff;
+  }
+  .ltools input[type=search]{
     flex:1 1 100%; min-height:40px; padding:8px 12px; border:1.5px solid var(--line); border-radius:10px;
     font-family:inherit; font-size:13px; background:#fff;
   }
+  .tnote{font-size:11.5px; color:var(--ink-3); line-height:1.5; margin:0 0 10px;}
+  .tnote b{color:var(--ink-2);}
   .tlist{display:flex; flex-direction:column;}
   .trow{display:grid; grid-template-columns:1fr auto; gap:2px 8px; padding:9px 0; border-bottom:1px solid #eef1f6;}
   .trow:last-child{border-bottom:0;}
@@ -305,6 +323,7 @@
   .badge.ph{background:#f1f5f9; color:var(--ink-3);}
   .badge.seb{background:#f0fdfa; color:#0f766e;}
   .badge.rx{background:#f5f3ff; color:#6d28d9;}
+  .badge.srg{background:#fff7ed; color:#c2410c;}
   .more{display:block; width:100%; margin-top:11px; min-height:44px; border:1.5px solid var(--line); background:#fff;
     border-radius:12px; font-family:inherit; font-size:13px; font-weight:800; color:var(--navy); cursor:pointer;}
 
@@ -510,18 +529,28 @@
       <div class="sec-head">
         <div class="num">8</div>
         <div>
-          <p class="sec-title">전체 내역</p>
+          <p class="sec-title">진료 내역 — 입원 · 수술 · 처방 · 통원</p>
           <p class="sec-note" id="listCount">-</p>
         </div>
       </div>
-      <div class="tbar">
-        <button type="button" data-f="all" aria-pressed="true">전체</button>
-        <button type="button" data-f="basic" aria-pressed="false">기본진료</button>
-        <button type="button" data-f="sebu" aria-pressed="false">세부진료</button>
-        <button type="button" data-f="rx" aria-pressed="false">처방조제</button>
-        <button type="button" data-f="adm" aria-pressed="false">입원</button>
+      <div class="tabs4" id="tabs4" role="tablist" aria-label="진료 내역 구분">
+        <button type="button" data-g="all" aria-pressed="true" role="tab"><span class="tl">전체</span><span class="tc" data-cnt="all">0</span></button>
+        <button type="button" data-g="adm" aria-pressed="false" role="tab"><span class="tl">입원</span><span class="tc" data-cnt="adm">0</span></button>
+        <button type="button" data-g="surg" aria-pressed="false" role="tab"><span class="tl">수술</span><span class="tc" data-cnt="surg">0</span></button>
+        <button type="button" data-g="rx" aria-pressed="false" role="tab"><span class="tl">처방</span><span class="tc" data-cnt="rx">0</span></button>
+        <button type="button" data-g="out" aria-pressed="false" role="tab"><span class="tl">통원</span><span class="tc" data-cnt="out">0</span></button>
+      </div>
+      <div class="ltools">
+        <button class="sortbtn" type="button" id="btnSort" aria-pressed="false" title="누르면 날짜 정렬이 바뀝니다"><span id="sortLabel">최신순 ↓</span></button>
+        <select class="srcsel" id="srcSel" aria-label="자료 출처로 좁히기">
+          <option value="all">출처 전체</option>
+          <option value="basic">기본진료</option>
+          <option value="sebu">세부진료</option>
+          <option value="rx">처방조제</option>
+        </select>
         <input type="search" id="search" placeholder="병원·상병명·약품명 검색 (예: 무릎, 폴립, 라베)">
       </div>
+      <p class="tnote" id="tabNote">-</p>
       <div class="tlist" id="tlist"></div>
       <button class="more" type="button" id="btnMore" hidden>더 보기</button>
     </section>
@@ -1296,12 +1325,12 @@ function buildReport(docs, A, base){
     var procRs=rs.filter(function(x){ return x==="surgeryChk"||x==="dental"; });
 
     if(strongRs.length){
-      items.push({kind:"visit", date:e.date, hosp:e.hosp, dept:e.dept, dx:dxNames,
+      items.push({kind:"visit", date:e.date, hosp:e.hosp, dept:e.dept, dx:dxNames, days:e.days,
                   detail:details, reasons:rs, level:"strong"});
       return;
     }
     if(checkRs.length){
-      items.push({kind:"visit", date:e.date, hosp:e.hosp, dept:e.dept, dx:dxNames,
+      items.push({kind:"visit", date:e.date, hosp:e.hosp, dept:e.dept, dx:dxNames, days:e.days,
                   detail:details, reasons:rs, level:"check"});
       return;
     }
@@ -1332,7 +1361,7 @@ function buildReport(docs, A, base){
   Object.keys(procGroups).forEach(function(pk){
     var pg=procGroups[pk];
     var det=[pg.n+"회"+(pg.sample?" (예: "+pg.sample+")":"")];
-    items.push({kind:"proc", date:pg.date, dateFrom:pg.date2, hosp:pg.hosp, dept:pg.dept,
+    items.push({kind:"proc", date:pg.date, dateFrom:pg.date2, hosp:pg.hosp, dept:pg.dept, days:0,
                 dx:pg.dx.slice(0,2), detail:det, reasons:pg.reasons, level:"check"});
   });
 
@@ -1460,7 +1489,7 @@ function autoFlags(rep){
     if(it.reasons.indexOf("admit")>=0 && it.date>=rep.from3) f.admit3m=true;
     if(it.reasons.indexOf("chronic")>=0 && !f.med){ f.med=true; f.medLabel=it.drug?(it.drug.short||it.drug.label):""; }
     if(it.reasons.indexOf("drug30")>=0 && !f.med30){ f.med30=true; f.med30Label=it.drug?((it.drug.short||it.drug.label)+" "+it.drug.max+"일"):""; }
-    if(it.reasons.indexOf("exam")>=0 && !f.exam){ f.exam=true; f.examNote=it.date+" "+it.hosp; }
+    if(it.reasons.indexOf("exam")>=0 && !f.exam){ f.exam=true; f.examNote=it.date; }   /* 병원 이름은 요약에 넣지 않는다 */
   });
   if(rep.treat7.length){ f.treat7=true; f.treat7Label=rep.treat7[0].name+" "+rep.treat7[0].days+"일"; }
   return f;
@@ -1686,6 +1715,7 @@ function buildReportText(rep, A, M, R, opt){
   var check=rep?rep.items.filter(function(x){return x.level==="check";}):[];
 
   L.push("■ 고지할 항목 ("+strong.length+"건)");
+  L.push("(병원·약국 이름은 빼고 날짜·병명·상병코드·치료내용만 적었습니다.)");
   if(!strong.length) L.push("· 없음");
   strong.forEach(function(it,i){
     L.push((i+1)+". "+itemLine(it,maskH));
@@ -1699,8 +1729,7 @@ function buildReportText(rep, A, M, R, opt){
     L.push("");
     L.push("■ 3개월 이내 진료 (표준체 ① ‘치료·투약’) — "+rep.soft.length+"건");
     rep.soft.forEach(function(s){
-      L.push("· "+s.date+" "+(maskH?maskHospital(s.hosp):s.hosp)+(s.dept?"("+s.dept+")":"")+
-        (s.names.length?" — "+s.names.join(", "):""));
+      L.push("· "+s.date+(s.names.length?" — "+s.names.join(", "):""));
     });
   }
   if(rep && rep.treat7.length){
@@ -1738,7 +1767,6 @@ function buildReportText(rep, A, M, R, opt){
 
 function itemLine(it, maskH){
   var head=it.date+(it.dateFrom&&it.dateFrom!==it.date?"~"+it.dateFrom:"");
-  var hosp=it.hosp?(" "+hospLine(it,maskH)):"";
   var name="";
   if(it.kind==="drug"){
     var d=it.drug;
@@ -1749,10 +1777,12 @@ function itemLine(it, maskH){
     if(it.dx&&it.dx.length) parts.push(it.dx.join(", "));
     if(it.detail&&it.detail.length) parts.push(it.detail.slice(0,3).join(", ")+(it.detail.length>3?" 외 "+(it.detail.length-3)+"건":""));
     else if(it.procs&&it.procs.length) parts.push(it.procs.slice(0,2).join(", "));
+    if(it.days>0) parts.push("치료 "+it.days+"일");
     name=parts.length?" — "+parts.join(" / "):"";
   }
   var why=" → "+it.reasons.map(reasonText).join(" · ");
-  return head+hosp+name+why;
+  /* 청약서용 문구에는 병원·약국 이름을 넣지 않는다(날짜·병명·상병코드·치료내용만) */
+  return head+name+why;
 }
 
 /* 기존 호환용 (기본진료정보만 있을 때) */
@@ -1775,7 +1805,7 @@ function buildSummary(A,M,R,opt){
   L.push("■ 5년 내 입원 ("+A.admits.length+"건)");
   if(!A.admits.length) L.push("· 없음");
   else A.admits.forEach(function(r){
-    L.push("· "+r.date+" "+H(r.hospital)+(r.dept?" "+r.dept:"")+" — "+dxNameClean(r.dx)+" ("+r.days+"일)");
+    L.push("· "+r.date+" — "+dxNameClean(r.dx)+" ("+r.days+"일)");
   });
   L.push("");
   L.push("■ 10대질병 스크리닝(5년): "+(A.ten.length?A.ten.length+"건 해당":"해당 없음"));
@@ -1820,7 +1850,7 @@ function buildSummary(A,M,R,opt){
     rows:[],            /* 기본진료정보 행(없으면 세부·처방으로 만든 대체 행) */
     A:null, R:null, rep:null, auto:null,
     fileName:"", busy:false, strict:false,
-    filter:"all", query:"", shown:40, maskNameOn:true, softOpen:false, exclOpen:false,
+    group:"all", src:"all", sortDesc:true, query:"", shown:40, maskNameOn:true, softOpen:false, exclOpen:false,
     M:{surgery:"unknown", surgeryDate:"", recheck:"unknown", med30:"unknown", med:"unknown",
        suspect:"unknown", cancer:"unknown", major:"unknown", treat7:"unknown"}
   };
@@ -2058,7 +2088,7 @@ function buildSummary(A,M,R,opt){
     if(state.docs.sebu) srcs.push("세부 "+state.docs.sebu.rows.length.toLocaleString());
     if(state.docs.rx) srcs.push("처방 "+state.docs.rx.rows.length.toLocaleString());
     $("reportNote").innerHTML="기준일 <b>"+state.A.baseStr+"</b>"+(srcs.length?" · "+srcs.join(" · "):"")+
-      "<br>같은 날 같은 병원 방문은 한 줄로 묶었습니다. ‘확인’은 청구 기록만으로 단정할 수 없어 소견서가 필요한 항목입니다.";
+      "<br>같은 날 같은 요양기관 방문은 한 줄로 묶었습니다. 병원·약국 이름은 빼고 <b>날짜·병명·상병코드·치료내용</b>만 표시합니다. ‘확인’은 청구 기록만으로 단정할 수 없어 소견서가 필요한 항목입니다.";
   }
 
   /* ── 고지 대상 리스트 ── */
@@ -2069,10 +2099,9 @@ function buildSummary(A,M,R,opt){
   }
   function itemHTML(it){
     var cls=it.level==="strong"?"strong":"check";
-    var who=it.hosp?(state.maskNameOn&&false?"":it.hosp)+(it.dept?" · "+it.dept:""):"";
+    /* 요약 카드는 날짜 · 병명 · 주상병코드 · 치료내용만 — 병원·약국 이름은 넣지 않는다 */
     var head="<div class='rtop'><span class='rdate'>"+it.date+
-      (it.dateFrom&&it.dateFrom!==it.date?"~"+it.dateFrom:"")+"</span>"+
-      (who?"<span class='rhosp'>"+who+"</span>":"")+"</div>";
+      (it.dateFrom&&it.dateFrom!==it.date?"~"+it.dateFrom:"")+"</span></div>";
     var nm="";
     if(it.kind==="drug"){
       var d=it.drug;
@@ -2097,6 +2126,7 @@ function buildSummary(A,M,R,opt){
       }else if(it.procs&&it.procs.length){
         det=it.procs.slice(0,3);
       }
+      if(it.days>0) det.push("치료 "+it.days+"일");
       if(det.length && !(it.dx&&it.dx.length && det[0]===it.dx[0]))
         nm+="<div class='rdetail'>"+det.join(" · ")+"</div>";
     }
@@ -2131,8 +2161,7 @@ function buildSummary(A,M,R,opt){
     if(!rep.soft.length) html="<p class='exlist'>해당 없음</p>";
     else{
       html="<div class='rlist'>"+rep.soft.map(function(s){
-        return "<div class='ritem'><div class='rtop'><span class='rdate'>"+s.date+"</span>"+
-          "<span class='rhosp'>"+s.hosp+(s.dept?" · "+s.dept:"")+"</span></div>"+
+        return "<div class='ritem'><div class='rtop'><span class='rdate'>"+s.date+"</span></div>"+
           "<div class='rname' style='font-size:12.5px'>"+(s.names.length?s.names.join(", "):"진료(진단명 없음)")+"</div>"+
           "<div class='rwhy'><span class='why soft'>3개월 내 진료</span></div></div>";
       }).join("")+"</div>";
@@ -2144,7 +2173,7 @@ function buildSummary(A,M,R,opt){
     var by={};
     rep.excl.forEach(function(x){ by[x.label]=(by[x.label]||0)+1; });
     var parts=Object.keys(by).map(function(k){ return k+" "+by[k]+"건"; });
-    var recent=rep.excl.slice(0,6).map(function(x){ return x.date+" "+x.hosp; });
+    var recent=rep.excl.slice(0,6).map(function(x){ return x.date; });
     $("exclBody").innerHTML="<p class='exlist'>"+parts.join(" · ")+
       (recent.length?"<br><br>예: "+recent.join(" / "):"")+"</p>";
   }
@@ -2408,41 +2437,54 @@ function buildSummary(A,M,R,opt){
     $("dxMajor").innerHTML=out.join("");
   }
 
-  /* ── 전체 내역 ── */
+  /* ── 진료 내역 ── */
   function allRows(){
     var out=[];
     if(state.docs.basic){
       state.docs.basic.rows.forEach(function(r){
         var hd=splitHospDept(r.hospital,r.dept);
         out.push({src:"basic", seq:r.seq, date:r.date, hosp:hd.hosp, dept:hd.dept, inout:r.inout,
-          code:r.code, name:dxNameClean(r.dx), days:r.days, amount:r.total, cat:""});
+          code:r.code, name:dxNameClean(r.dx), days:r.days, amount:r.total, cat:"",
+          kind:"", group:(r.inout==="입원"?"adm":"out")});
       });
     }
     if(state.docs.sebu){
       state.docs.sebu.rows.forEach(function(r){
+        var cls=classifyItem(r.item, r.cat), kind=cls?cls.kind:"";
         out.push({src:"sebu", seq:r.seq, date:r.date, hosp:r.hospital, dept:"", inout:"",
-          code:"", name:r.item, days:Number(r.d3)||0, amount:0, cat:r.cat||""});
+          code:"", name:r.item, days:Number(r.d3)||0, amount:0, cat:r.cat||"",
+          kind:kind, group:(kind==="surgery"?"surg":"seb")});
       });
     }
     if(state.docs.rx){
       state.docs.rx.rows.forEach(function(r){
         out.push({src:"rx", seq:r.seq, date:r.date, hosp:r.hospital, dept:"", inout:(r.kind||""),
-          code:"", name:r.drug, days:Number(r.d3)||0, amount:0, cat:(r.ingr||"")});
+          code:"", name:r.drug, days:Number(r.d3)||0, amount:0, cat:(r.ingr||""),
+          kind:"", group:"rx"});
       });
     }
     return out;
   }
 
+  var GROUP_NAME={all:"전체", adm:"입원", surg:"수술", rx:"처방", out:"통원"};
+
   function renderList(){
-    var A=state.A;
-    var rows=allRows().sort(function(a,b){
-      if(a.date===b.date) return a.src===b.src?(a.seq-b.seq):(a.src<b.src?-1:1);
-      return a.date<b.date?1:-1;
+    var rows=allRows();
+    var cnt={all:rows.length, adm:0, surg:0, rx:0, out:0, seb:0};
+    rows.forEach(function(r){ if(cnt[r.group]!=null) cnt[r.group]++; });
+    Object.keys(GROUP_NAME).forEach(function(k){
+      var el=document.querySelector('#tabs4 [data-cnt="'+k+'"]');
+      if(el) el.textContent=(cnt[k]||0).toLocaleString();
     });
-    var q=state.query.trim().toLowerCase(), f=state.filter;
+    var dir=state.sortDesc?1:-1;
+    rows.sort(function(a,b){
+      if(a.date===b.date) return a.src===b.src?(a.seq-b.seq):(a.src<b.src?-1:1);
+      return a.date<b.date?dir:-dir;
+    });
+    var q=state.query.trim().toLowerCase(), g=state.group, s=state.src;
     rows=rows.filter(function(r){
-      if(f==="adm" && r.inout!=="입원") return false;
-      else if(f!=="all" && f!=="adm" && r.src!==f) return false;
+      if(g!=="all" && r.group!==g) return false;
+      if(s!=="all" && r.src!==s) return false;
       if(q){
         var hay=(r.hosp+" "+r.dept+" "+r.name+" "+r.code+" "+r.cat).toLowerCase();
         if(hay.indexOf(q)<0) return false;
@@ -2450,28 +2492,41 @@ function buildSummary(A,M,R,opt){
       return true;
     });
     var shown=rows.slice(0,state.shown);
-    $("tlist").innerHTML=shown.map(function(r){
+    $("tlist").innerHTML=shown.length?shown.map(function(r){
       var badge=r.src==="basic"?"<span class='badge'>기본</span>":
                 (r.src==="sebu"?"<span class='badge seb'>세부</span>":"<span class='badge rx'>처방</span>");
-      var adm=(r.inout==="입원")?"<span class='badge adm'>입원</span>":"";
-      var right=r.src==="rx"?(r.days?r.days+"일":""):(r.days?r.days+"일":"");
+      var gb=r.group==="adm"?"<span class='badge adm'>입원</span>":(r.group==="surg"?"<span class='badge srg'>수술</span>":"");
+      var right=r.days?r.days+"일":"";
       return "<div class='trow'>"+
-        "<div class='l1'>"+r.date.slice(2)+" "+badge+adm+"<span>"+r.hosp+(r.dept?" "+r.dept:"")+"</span></div>"+
+        "<div class='l1'>"+r.date.slice(2)+" "+badge+gb+"<span>"+r.hosp+(r.dept?" "+r.dept:"")+"</span></div>"+
         "<div class='l2'>"+(r.name||"—")+(r.code?" · "+kcdDisp(r.code):"")+(r.cat?" · "+r.cat:"")+"</div>"+
         "<div class='l3'>"+right+"</div></div>";
-    }).join("");
+    }).join(""):"<p class='exlist'>"+GROUP_NAME[state.group]+" 내역이 없습니다.</p>";
     $("btnMore").hidden=rows.length<=state.shown;
-    $("listCount").innerHTML="<b>"+rows.length.toLocaleString()+"건</b> · 기본 "+ (state.docs.basic?state.docs.basic.rows.length:0)+
-      " / 세부 "+(state.docs.sebu?state.docs.sebu.rows.length:0)+" / 처방 "+(state.docs.rx?state.docs.rx.rows.length:0);
+    $("btnMore").textContent="더 보기 ("+Math.min(state.shown,rows.length).toLocaleString()+" / "+rows.length.toLocaleString()+")";
+    $("listCount").innerHTML=GROUP_NAME[state.group]+" <b>"+rows.length.toLocaleString()+"건</b>"+
+      (state.src!=="all"?" · 출처 "+SRC_LABEL[state.src]:"")+
+      " · 기본 "+Number(state.docs.basic?state.docs.basic.rows.length:0).toLocaleString()+
+      " / 세부 "+Number(state.docs.sebu?state.docs.sebu.rows.length:0).toLocaleString()+
+      " / 처방 "+Number(state.docs.rx?state.docs.rx.rows.length:0).toLocaleString();
+    $("tabNote").innerHTML="입원 = 기본진료의 입원 기록 · 수술 = 세부진료에서 수술로 분류된 항목 · 처방 = 처방조제 약품 줄 · 통원 = 기본진료의 외래 방문. "+
+      "세부진료의 검사·처치·조제료 상세 <b>"+(cnt.seb||0).toLocaleString()+"건</b>은 ’전체’ 탭에서 볼 수 있습니다.";
   }
 
-  document.querySelectorAll(".tbar button").forEach(function(b){
+  document.querySelectorAll("#tabs4 button").forEach(function(b){
     b.addEventListener("click",function(){
-      document.querySelectorAll(".tbar button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      document.querySelectorAll("#tabs4 button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
       b.setAttribute("aria-pressed","true");
-      state.filter=b.getAttribute("data-f"); state.shown=40; renderList();
+      state.group=b.getAttribute("data-g"); state.shown=40; renderList();
     });
   });
+  $("btnSort").addEventListener("click",function(){
+    state.sortDesc=!state.sortDesc;
+    this.setAttribute("aria-pressed",String(!state.sortDesc));
+    $("sortLabel").textContent=state.sortDesc?"최신순 ↓":"오래된순 ↑";
+    state.shown=40; renderList();
+  });
+  $("srcSel").addEventListener("change",function(){ state.src=this.value; state.shown=40; renderList(); });
   $("search").addEventListener("input",function(){ state.query=this.value; state.shown=40; renderList(); });
   $("btnMore").addEventListener("click",function(){ state.shown+=60; renderList(); });
 
@@ -2548,14 +2603,16 @@ function buildSummary(A,M,R,opt){
   $("btnReset").addEventListener("click",function(){
     state.docs={basic:null,sebu:null,rx:null};
     state.rows=[]; state.A=null; state.R=null; state.rep=null; state.auto=null;
-    state.fileName=""; state.shown=40; state.filter="all"; state.query=""; state.strict=false;
+    state.fileName=""; state.shown=40; state.group="all"; state.src="all"; state.sortDesc=true;
+    state.query=""; state.strict=false;
     state.M={surgery:"unknown",surgeryDate:"",recheck:"unknown",med30:"unknown",med:"unknown",
              suspect:"unknown",cancer:"unknown",major:"unknown",treat7:"unknown"};
     $("strictSw").setAttribute("aria-pressed","false");
     $("status").hidden=true; $("progress").hidden=true;
     $("resultWrap").hidden=true; $("search").value="";
     $("docList").hidden=true; $("docList").innerHTML="";
-    document.querySelectorAll(".tbar button").forEach(function(x){ x.setAttribute("aria-pressed",x.getAttribute("data-f")==="all"?"true":"false"); });
+    document.querySelectorAll("#tabs4 button").forEach(function(x){ x.setAttribute("aria-pressed",x.getAttribute("data-g")==="all"?"true":"false"); });
+    $("srcSel").value="all"; $("btnSort").setAttribute("aria-pressed","false"); $("sortLabel").textContent="최신순 ↓";
     input.value="";
     window.scrollTo({top:0,behavior:"smooth"});
   });

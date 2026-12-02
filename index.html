@@ -2565,8 +2565,6 @@ function buildSummary(A,M,R,opt){
     buildReport:buildReport, buildReportText:buildReportText, autoFlags:autoFlags};
 })();
 
-</script>
-<script>
 /* 워터마크: 화면 크기에 맞춰 고정 레이어를 대각선으로 채운다 (캡처 대비) */
 (function(){
   var grid=document.getElementById('wmGrid');
@@ -2584,6 +2582,7 @@ function buildSummary(A,M,R,opt){
   var t;
   window.addEventListener('resize', function(){ clearTimeout(t); t=setTimeout(build,250); });
 })();
+
 </script>
 
 <!-- PWA: 홈 화면에 추가 + 오프라인 실행 -->

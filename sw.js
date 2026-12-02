@@ -4,7 +4,7 @@
    - 화면 이동(navigate)은 "네트워크 먼저, 실패하면 캐시" → 새 버전을 빨리 받습니다.
    - 나머지 파일은 "캐시 먼저" → 두 번째 실행부터는 즉시 뜹니다. */
 
-const VERSION = '1.0.5';
+const VERSION = '1.0.6';
 const CACHE = 'goji-analyzer-' + VERSION;
 const PRECACHE = [
   './',

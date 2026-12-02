@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 고지분석기 v1.0.5 (2026-12-01) — + PDF 더 추가하기 버튼 · 핵심 요약 2탭 · 고지 항목을 입원/수술/7일↑통원/30일↑투약/확인필요로 분리 -->
+<!-- 고지분석기 v1.0.6 (2026-12-02) — + 소유자 워터마크(중겸 이다영 설계사)·무단 공유 금지 문구 · PDF 더 추가하기 버튼 · 핵심 요약 2탭 · 고지 항목을 입원/수술/7일↑통원/30일↑투약/확인필요로 분리 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -39,6 +39,11 @@ body{
 .eyebrow{margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:.05em; color:var(--teal);}
 .hd h1{margin:0; font-size:24px; font-weight:800; letter-spacing:-.03em; color:var(--navy); line-height:1.25;}
 .hd .sub{margin:9px 0 0; font-size:14px; color:var(--ink3); font-weight:500;}
+.hd-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 8px;}
+.hd-row .eyebrow{margin:0;}
+.fm-badge{margin:0; flex:none; font-size:11.5px; font-weight:800; letter-spacing:-.01em;
+  color:var(--navy); background:#eef3fa; border:1px solid #dde7f4; border-radius:999px;
+  padding:5px 10px; white-space:nowrap;}
 
 /* ── 카드 ── */
 .card{background:var(--card); border-radius:var(--radius); padding:24px 20px; margin:0 0 12px;}
@@ -230,6 +235,16 @@ body{
 .btn.primary{background:var(--navy); color:#fff;}
 .disc{margin:2px 4px 0; font-size:11.5px; color:#a9b2bf; line-height:1.7;}
 .foot{margin:18px 0 0; text-align:center; font-size:11.5px; color:#b3bcc9;}
+/* ── 소유자 표시 · 워터마크 ── */
+.ft{margin:18px 0 0; text-align:center;}
+.ft-own{margin:0 0 4px; font-size:12px; font-weight:800; color:#8a97a8;}
+.ft-note{margin:0; font-size:11.5px; color:#aab4c2;}
+.wm{position:fixed; inset:0; z-index:9999; pointer-events:none; overflow:hidden;}
+.wm-grid{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-24deg);
+  display:grid; justify-content:center; align-content:center; justify-items:center; align-items:center;}
+.wm-grid span{font-size:12px; font-weight:700; letter-spacing:-.01em; color:rgba(15,23,42,.035);
+  white-space:nowrap; user-select:none; -webkit-user-select:none;}
+@media print{.wm-grid span{color:rgba(15,23,42,.05);}}
 
 /* ── 토스트 ── */
 .toast{position:fixed; left:50%; bottom:28px; transform:translate(-50%,14px); opacity:0; pointer-events:none;
@@ -239,10 +254,15 @@ body{
 </style>
 </head>
 <body>
+<!-- 어떤 화면을 캡처해도 남는 소유자 워터마크 (클릭·스크롤에는 영향 없음) -->
+<div class="wm" id="wm" aria-hidden="true"><div class="wm-grid" id="wmGrid"></div></div>
 <div class="wrap">
 
   <header class="hd">
-    <p class="eyebrow">심평원 3종 PDF</p>
+    <div class="hd-row">
+      <p class="eyebrow">심평원 3종 PDF</p>
+      <p class="fm-badge">중겸 이다영 설계사</p>
+    </div>
     <h1>고지항목 정리</h1>
     <p class="sub">PDF를 넣으면 보험사에 알릴 항목만 뽑아 드려요</p>
   </header>
@@ -382,7 +402,10 @@ body{
     </div>
   </div>
 
-  <p class="foot">파일은 기기 밖으로 나가지 않습니다 · 인터넷 없이도 동작</p>
+  <footer class="ft">
+    <p class="ft-own">중겸 이다영 설계사 · 무단으로 공유하시면 안됩니다.</p>
+    <p class="ft-note">보험번역소 · 파일은 기기 밖으로 나가지 않습니다 · 인터넷 없이도 동작</p>
+  </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2542,6 +2565,25 @@ function buildSummary(A,M,R,opt){
     buildReport:buildReport, buildReportText:buildReportText, autoFlags:autoFlags};
 })();
 
+</script>
+<script>
+/* 워터마크: 화면 크기에 맞춰 고정 레이어를 대각선으로 채운다 (캡처 대비) */
+(function(){
+  var grid=document.getElementById('wmGrid');
+  if(!grid) return;
+  var TEXT='중겸 이다영 설계사 · 무단으로 공유하시면 안됩니다';
+  function build(){
+    var vmax=Math.max(window.innerWidth, window.innerHeight);
+    var side=Math.round(vmax*1.7), colW=400, rowH=230;
+    var cols=Math.ceil(side/colW)+1, rows=Math.ceil(side/rowH)+1;
+    grid.style.gridTemplateColumns='repeat('+cols+','+colW+'px)';
+    grid.style.gridAutoRows=rowH+'px';
+    grid.innerHTML=new Array(cols*rows+1).join('<span>'+TEXT+'</span>');
+  }
+  build();
+  var t;
+  window.addEventListener('resize', function(){ clearTimeout(t); t=setTimeout(build,250); });
+})();
 </script>
 
 <!-- PWA: 홈 화면에 추가 + 오프라인 실행 -->

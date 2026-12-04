@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 고지분석기 v1.0.7 (2026-12-04) — + 동일 약물 누적 30일 합산(예: 12일 + 22일 = 34일) · 소유자 워터마크(중겸 이다영 설계사)·무단 공유 금지 문구 · PDF 더 추가하기 버튼 · 핵심 요약 2탭 · 고지 항목을 입원/수술/7일↑통원/30일↑투약/확인필요로 분리 -->
+<!-- 고지분석기 v1.0.8 (2026-12-04) — + 자동차보험(자보) 진료 구분·'🚗 자동차보험 빼고 보기' 스위치 · 자보 조회본 판본 대응(머리글에서 열 경계 읽기 · YYYYMMDD 날짜) · 동일 약물 누적 30일 합산 · 소유자 워터마크(중겸 이다영 설계사)·무단 공유 금지 문구 · PDF 더 추가하기 버튼 · 핵심 요약 2탭 · 고지 항목을 입원/수술/7일↑통원/30일↑투약/확인필요로 분리 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -246,6 +246,28 @@ body{
   white-space:nowrap; user-select:none; -webkit-user-select:none;}
 @media print{.wm-grid span{color:rgba(15,23,42,.05);}}
 
+/* ── 자동차보험 걸러 보기 ── */
+.autobar{padding:16px 20px 15px; border:1px solid #ffe1c4; background:#fffaf4;}
+.abrow{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.abl{display:flex; align-items:center; gap:7px; font-size:14.5px; font-weight:800;
+  color:#8a4b00; letter-spacing:-.02em;}
+.abi{font-size:16px; line-height:1;}
+.abnote{margin:9px 0 0; font-size:12.5px; color:#9a6b32; line-height:1.55; font-weight:600;}
+.abnote b{color:#7a3f00;}
+.autobar.quiet{background:#f7f9fc; border-color:var(--line);}
+.autobar.quiet .abl{color:var(--ink2);}
+.autobar.quiet .abnote{color:var(--ink3);}
+.autobar.quiet .sw[aria-checked="false"]{background:#e6ebf2;}
+.autob{display:inline-block; font-size:11px; font-weight:800; letter-spacing:-.01em;
+  color:#9a4d00; background:#fff1e0; border:1px solid #ffd9b3; border-radius:99px;
+  padding:2.5px 8px; white-space:nowrap;}
+.irow.auto{box-shadow:inset 3px 0 0 #f6ae5c; padding-left:12px;}
+.irow.auto .idate{color:#b07036;}
+.li.auto .lih{color:#8a4b00;}
+.itop .autob{margin-left:auto;}
+.mauto{font-size:10.5px; font-weight:800; color:#9a4d00; background:#fff1e0; border-radius:5px;
+  padding:1.5px 5px; margin-right:5px; white-space:nowrap;}
+
 /* ── 토스트 ── */
 .toast{position:fixed; left:50%; bottom:28px; transform:translate(-50%,14px); opacity:0; pointer-events:none;
   background:#111827; color:#fff; font-size:13.5px; font-weight:700; padding:13px 20px; border-radius:14px;
@@ -307,6 +329,15 @@ body{
 
     <!-- ── 핵심 요약 ── -->
     <div id="paneSum">
+
+      <section class="card autobar" id="autoBar">
+        <div class="abrow">
+          <span class="abl"><span class="abi">🚗</span>자동차보험 빼고 보기</span>
+          <button class="sw" type="button" id="autoSw" role="switch" aria-checked="false"
+                  aria-label="자동차보험 진료 빼고 보기"></button>
+        </div>
+        <p class="abnote" id="autoNote">자동차보험 내역을 확인하고 있어요.</p>
+      </section>
 
       <section class="card verdict">
         <p class="v-eyebrow">추천</p>
@@ -516,6 +547,73 @@ function colOf(r){
   return "paid";
 }
 
+/* ── 열 경계를 머리글에서 읽는다 ──────────────────────────────
+   심평원 PDF는 내려받는 화면에 따라 열의 x좌표가 조금씩 다르다
+   ('병·의원&약국' 칸이 115.9 에서 시작하는 판본도 있다).
+   고정 좌표만 쓰면 병원명이 날짜 칸으로 새고 날짜가 사라지므로,
+   머리글 글자의 위치로 그 판본의 열 경계를 계산해 쓴다.
+   머리글을 못 읽으면 예전 고정 좌표(COL)로 돌아간다. */
+var AUTO_RE=/자동차보험|자동차\s*보험|손해보험|자동차공제|자보(?!험)/;
+function normDate(s){
+  var m=/(\d{4})\D?(\d{2})\D?(\d{2})/.exec(String(s||""));
+  return m?(m[1]+"-"+m[2]+"-"+m[3]):"";
+}
+var HDR_RULES=[
+  ["seq",   /^순번$/],
+  ["date",  /^진료시작일$|^진료일$|^진료받은날짜$/],
+  ["hosp",  /^병[·ㆍ.]?의원&?약국?$/],
+  ["dept",  /^진단과$|^진료과$/],
+  ["inout", /^입원\/?$/],
+  ["days",  /^내원$|^진료$|^(진료|내원|입내원)일수$/],
+  ["code",  /^주상병$/],
+  ["dx",    /^주상병명$/],
+  ["total", /^총$|^청구진료비$|^진료비$/],
+  ["cov",   /^혜택받은$|^자동차보험$/],
+  ["paid",  /^내가$/]
+];
+/* 머리글 줄에서 열 이름 글자를 찾아 그 왼쪽 끝을 열의 시작으로 쓴다.
+   (칸 전체를 묶어 이름을 맞추려 하면 '진단과'가 '병·의원&약국'과 붙는 판본이 있어
+    열 이름 낱개로 찾는 쪽이 안전하다) */
+function readHeader(runs){
+  var base=null;
+  for(var i=0;i<runs.length;i++){ if(squash(runs[i].s)==="순번"){ base=runs[i]; break; } }
+  if(!base) return null;
+  var band=[];
+  /* 머리글 두 줄(예: 719.0 / 732.9)만 담는다 — 아래 첫 진료 줄이 딸려 오면
+     '주상병명' 칸에 진단명이 붙어 열 이름을 못 읽는다 */
+  for(var j=0;j<runs.length;j++){ if(Math.abs(runs[j].y-base.y)<=19) band.push(runs[j]); }
+  band.sort(function(a,b){ return a.x0-b.x0; });
+  var found={};
+  for(var k=0;k<band.length;k++){
+    var s=squash(band[k].s);
+    for(var r2=0;r2<HDR_RULES.length;r2++){
+      var key=HDR_RULES[r2][0];
+      if(!found[key] && HDR_RULES[r2][1].test(s))
+        found[key]={c:(band[k].x0+band[k].x1)/2, text:band[k].s};
+    }
+  }
+  if(!found.date || !found.hosp || !(found.total||found.cov)) return null;
+  /* 열 이름이 놓인 가운데끼리의 중간을 경계로 쓴다 (칸 안 글자가 가운데 정렬) */
+  var keys=[];
+  for(var kk in found) if(found.hasOwnProperty(kk)) keys.push({key:kk, c:found[kk].c});
+  keys.sort(function(a,b){ return a.c-b.c; });
+  var bounds=[];
+  for(var q=0;q<keys.length;q++){
+    var from=(q===0)?0:(keys[q-1].c+keys[q].c)/2;
+    var to=(q===keys.length-1)?1e9:(keys[q].c+keys[q+1].c)/2;
+    bounds.push({key:keys[q].key, from:from, to:to});
+  }
+  var autoCol=!!(found.cov && /자동차보험/.test(found.cov.text));
+  return {bounds:bounds, autoCol:autoCol};
+}
+
+/* 가운데 x로 칸을 정한다 — 칸 안 글자가 가운데 정렬이라 왼쪽 끝으로 정하면 옆 칸으로 샌다 */
+function colOfC(r, bounds){
+  var cx=(r.x0+r.x1)/2;
+  for(var i=0;i<bounds.length;i++){ if(cx>=bounds[i].from && cx<bounds[i].to) return bounds[i].key; }
+  return colOf(r);
+}
+
 function joinCell(list){
   if(!list.length) return "";
   list.sort(function(a,b){
@@ -542,8 +640,11 @@ function numOf(s){
 }
 
 /* 한 페이지 → 행 배열 */
-function parsePage(items, pageNo){
+function parsePage(items, pageNo, meta){
   var runs=runsFromItems(items);
+  var hdr=readHeader(runs);
+  var bounds=hdr?hdr.bounds:null;
+  var autoDoc=!!(meta&&meta.autoDoc);
   var anchors=[];
   for(var i=0;i<runs.length;i++){
     var r=runs[i];
@@ -563,7 +664,7 @@ function parsePage(items, pageNo){
   for(var k=0;k<anchors.length;k++){
     var an=anchors[k], bucket={};
     for(var c=0;c<an.cells.length;c++){
-      var key=colOf(an.cells[c]);
+      var key=bounds?colOfC(an.cells[c],bounds):colOf(an.cells[c]);
       (bucket[key]=bucket[key]||[]).push(an.cells[c]);
     }
     /* 입원/외래·상병코드·상병명은 x가 겹쳐서 한 덩어리로 오기도 한다
@@ -590,9 +691,17 @@ function parsePage(items, pageNo){
     });
     (bucket.code||[]).concat(bucket.dx||[]).forEach(function(r){ take(r.s,r); });
 
+    var covAmt=numOf(joinCell(bucket.cov||[]));
+    var rowText=joinCell(an.cells);
+    /* 자동차보험 여부
+       · 자보 전용 조회본(청구진료비총금액/자동차보험총진료비 열) → 이 문서 전체가 자보
+       · 자보 열이 있는 판본에서 금액이 0보다 크면 그 행이 자보
+       · 행 글자에 '자보·자동차보험·손해보험'이 찍혀도 자보 */
+    var autoAmt=(hdr&&hdr.autoCol)?covAmt:0;
+    var isAuto=autoDoc || autoAmt>0 || AUTO_RE.test(rowText);
     var row={
       seq:an.seq, page:pageNo,
-      date:joinCell(bucket.date||[]),
+      date:normDate(joinCell(bucket.date||[])),
       hospital:joinCell(bucket.hosp||[]),
       dept:joinCell(bucket.dept||[]),
       inout:inout,
@@ -600,11 +709,12 @@ function parsePage(items, pageNo){
       dx:joinCell(dxRuns),
       days:numOf(joinCell(bucket.days||[])),
       total:numOf(joinCell(bucket.total||[])),
-      cov:numOf(joinCell(bucket.cov||[])),
-      paid:numOf(joinCell(bucket.paid||[]))
+      cov:covAmt,
+      paid:numOf(joinCell(bucket.paid||[])),
+      autoAmt:autoAmt,
+      isAuto:isAuto
     };
     if(row.code==="$") row.code="";
-    row.date=(/^\d{4}-\d{2}-\d{2}$/.test(row.date))?row.date:"";
     out.push(row);
   }
   return out;
@@ -714,7 +824,7 @@ function joinSegs(list){
   return out.replace(/\s+/g," ").trim();
 }
 
-function parseTablePage(items, type, pageNo, pageH){
+function parseTablePage(items, type, pageNo, pageH, meta){
   var bands=BANDS[type];
   if(!bands) return [];
   var segs=segmentsOf(atomsFromItems(items));
@@ -751,8 +861,9 @@ function parseTablePage(items, type, pageNo, pageH){
   for(var r2=0;r2<n;r2++){
     var d2=buckets[r2], row={seq:Number(anchors[r2].s.trim()), page:pageNo, src:type};
     for(var key in d2){ if(d2.hasOwnProperty(key) && key!=="seq") row[key]=joinSegs(d2[key]); }
-    row.date=/^\d{4}-\d{2}-\d{2}$/.test(row.date||"")?row.date:"";
+    row.date=normDate(row.date||"");
     row.hospital=row.hosp||"";     /* 기본진료 파서와 이름 맞추기 */
+    row.isAuto=!!(meta&&meta.autoDoc);   /* 자보 조회본이면 이 표도 자보 내역 */
     rows.push(row);
   }
   return rows;
@@ -980,6 +1091,54 @@ function splitHospDept(h, dept){
   return {hosp:h, dept:dept};
 }
 
+/* ═══════════════════════════════════════════════════════════
+   7-b) 자동차보험(자보) — 통계 · 연결 · 걸러 보기
+   ═══════════════════════════════════════════════════════════ */
+/* 자보로 본 진료가 몇 건인지 (기본진료 기준, 없으면 세부진료 기준) */
+function autoStats(docs){
+  var st={rows:0, sebu:0, rx:0, dates:{}, dateN:0};
+  if(docs){
+    if(docs.basic) docs.basic.rows.forEach(function(r){
+      if(!r.isAuto) return; st.rows++; if(r.date) st.dates[r.date]=1;
+    });
+    if(docs.sebu) docs.sebu.rows.forEach(function(r){ if(r.isAuto) st.sebu++; });
+    if(docs.rx) docs.rx.rows.forEach(function(r){ if(r.isAuto) st.rx++; });
+  }
+  if(!st.rows) st.rows=st.sebu;
+  st.dateN=Object.keys(st.dates).length;
+  return st;
+}
+/* 세부진료·처방조제는 같은 날짜·같은 병원의 기본진료 행을 따라간다 */
+function linkAuto(docs){
+  if(!docs || !docs.basic) return;
+  var set={};
+  docs.basic.rows.forEach(function(r){
+    if(!r.isAuto || !r.date) return;
+    var hd=splitHospDept(r.hospital, r.dept);
+    set[r.date+"|"+squash(hd.hosp)]=1;
+  });
+  function mark(rows){
+    (rows||[]).forEach(function(r){
+      if(r.isAuto || !r.date) return;
+      var hd=splitHospDept(r.hosp||r.hospital||"","");
+      if(set[r.date+"|"+squash(hd.hosp)]) r.isAuto=true;
+    });
+  }
+  if(docs.sebu) mark(docs.sebu.rows);
+  if(docs.rx) mark(docs.rx.rows);
+}
+/* 스위치가 켜지면 자보 행을 뺀 사본으로 계산한다 (원본은 그대로 둔다) */
+function viewDocs(docs, hideAuto){
+  if(!docs) return docs;
+  function cut(d){
+    if(!d) return null;
+    if(!hideAuto) return d;
+    return {name:d.name, pages:d.pages, type:d.type, insure:d.insure,
+            rows:d.rows.filter(function(r){ return !r.isAuto; })};
+  }
+  return {basic:cut(docs.basic), sebu:cut(docs.sebu), rx:cut(docs.rx)};
+}
+
 function analyze(rows, baseDate){
   var base=baseDate||new Date();
   var from3=ymd(addMonths(base,-3)), from1=ymd(addMonths(base,-12)), from5=ymd(addMonths(base,-60));
@@ -987,15 +1146,16 @@ function analyze(rows, baseDate){
 
   function win(from){
     var list=sorted.filter(function(r){ return r.date && r.date>=from && r.date<=ymd(base); });
-    var days=0, adm=0, ph=0, cost=0, dates={};
+    var days=0, adm=0, ph=0, cost=0, dates={}, autoN=0;
     for(var i=0;i<list.length;i++){
       days+=list[i].days; cost+=list[i].total;
       if(list[i].inout==="입원") adm++;
       if(isPharmacy(list[i])) ph++;
+      if(list[i].isAuto) autoN++;
       if(list[i].date) dates[list[i].date]=1;
     }
     return {from:from, to:ymd(base), rows:list, count:list.length, dates:Object.keys(dates).length,
-            days:days, admits:adm, pharmacy:ph, cost:cost};
+            days:days, admits:adm, pharmacy:ph, cost:cost, autoN:autoN};
   }
   var m3=win(from3), y1=win(from1), y5=win(from5);
 
@@ -1004,11 +1164,12 @@ function analyze(rows, baseDate){
   for(var i=0;i<y5.rows.length;i++){
     var r=y5.rows[i];
     var key=(r.code||"")+"|"+(r.dx||"");
-    if(!map[key]) map[key]={code:r.code, dx:r.dx, count:0, days:0, outdays:0, outcount:0, first:r.date, last:r.date, admit:0, pharmacy:0};
+    if(!map[key]) map[key]={code:r.code, dx:r.dx, count:0, days:0, outdays:0, outcount:0, first:r.date, last:r.date, admit:0, pharmacy:0, autoOutdays:0, autoCount:0};
     var g=map[key];
     g.count++; g.days+=r.days; g.admit+=(r.inout==="입원")?1:0; g.pharmacy+=isPharmacy(r)?1:0;
     /* 통원(입원·약국 조제 제외) 기준 누적 — ④ ‘7일 이상 치료’는 통원 치료로 본다 */
     if(r.inout!=="입원" && !isPharmacy(r)){ g.outdays+=r.days; g.outcount++; }
+    if(r.isAuto){ g.autoCount++; if(r.inout!=="입원" && !isPharmacy(r)) g.autoOutdays+=r.days; }
     if(r.date<g.first) g.first=r.date;
     if(r.date>g.last) g.last=r.date;
     if(r.date>=from1) g.in1=true;
@@ -1084,10 +1245,18 @@ function buildReport(docs, A, base){
     var k=date+"|"+hosp;
     if(!events[k]){
       events[k]={date:date, hosp:hosp, dept:"", dx:[], inout:"", admits:0, days:0,
-                 items:[], exams:[], anes:[], dental:[], procs:[], src:{}};
+                 items:[], exams:[], anes:[], dental:[], procs:[], src:{},
+                 rowsN:0, autoRows:0, auto:false, autoMixed:false};
       keyList.push(k);
     }
     return events[k];
+  }
+  /* 같은 방문 안에서 자보 행이 몇 개인지 센다 (전부 자보 / 일부 자보 구분) */
+  function markAuto(e, isAuto){
+    if(!e) return;
+    e.rowsN++;
+    if(isAuto){ e.autoRows++; e.auto=true; }
+    if(e.auto && e.autoRows<e.rowsN) e.autoMixed=true;
   }
 
   /* --- 기본진료정보 --- */
@@ -1097,6 +1266,7 @@ function buildReport(docs, A, base){
       var e=ev(r.date, hd.hosp);
       if(!e) return;
       e.src.basic=1;
+      markAuto(e, r.isAuto);
       if(hd.dept && !e.dept) e.dept=hd.dept;
       var nm=dxNameClean(r.dx);
       if(nm && !/^해당\s*없음$/.test(nm)){
@@ -1117,11 +1287,12 @@ function buildReport(docs, A, base){
       var e=ev(r.date, r.hosp||r.hospital);
       if(!e) return;
       e.src.sebu=1;
+      markAuto(e, r.isAuto);
       var s=squash(r.item);
       if(/입원환자/.test(s)){ e.inout="입원"; e.admits=e.admits||1; }
       var cls=classifyItem(r.item, r.cat);
       if(!cls) return;
-      var rec={date:r.date, hosp:r.hosp||r.hospital, item:r.item, cat:r.cat, kind:cls.kind, label:cls.label, strong:cls.strong};
+      var rec={date:r.date, hosp:r.hosp||r.hospital, item:r.item, cat:r.cat, kind:cls.kind, label:cls.label, strong:cls.strong, isAuto:!!r.isAuto};
       sebuHits.push(rec);
       if(cls.kind==="surgery") e.items.push(rec);
       else if(cls.kind==="exam") e.exams.push(rec);
@@ -1138,6 +1309,7 @@ function buildReport(docs, A, base){
       var e=ev(r.date, r.hosp||r.hospital);
       if(e){
         e.src.rx=1;
+        markAuto(e, r.isAuto);
         if(r.kind==="입원"){ e.inout="입원"; e.admits=e.admits||1; }
       }
       var dd=Number(r.d3)||0;
@@ -1149,6 +1321,8 @@ function buildReport(docs, A, base){
       }
       var g=drugGroups[k];
       g.rows.push(r);
+      g.rowsN=(g.rowsN||0)+1;
+      if(r.isAuto) g.autoRows=(g.autoRows||0)+1;
       /* 같은 처방이 병원·약국 양쪽에 찍히므로 날짜별로 한 번만 센다 */
       if(!g.byDate[r.date] || dd>g.byDate[r.date]) g.byDate[r.date]=dd;
       if(r.date<g.first) g.first=r.date;
@@ -1205,22 +1379,27 @@ function buildReport(docs, A, base){
 
     if(strongRs.length){
       items.push({kind:"visit", date:e.date, hosp:e.hosp, dept:e.dept, dx:dxNames, days:e.days,
-                  detail:details, reasons:rs, level:"strong"});
+                  detail:details, reasons:rs, level:"strong",
+                  isAuto:!!e.auto, autoMixed:!!e.autoMixed});
       return;
     }
     if(checkRs.length){
       items.push({kind:"visit", date:e.date, hosp:e.hosp, dept:e.dept, dx:dxNames, days:e.days,
-                  detail:details, reasons:rs, level:"check"});
+                  detail:details, reasons:rs, level:"check",
+                  isAuto:!!e.auto, autoMixed:!!e.autoMixed});
       return;
     }
     if(procRs.length){
       var pk=e.hosp;
       if(!procGroups[pk]){
         procGroups[pk]={date:e.date, date2:e.date, hosp:e.hosp, dept:e.dept,
-                        reasons:procRs.slice(), n:0, sample:"", dx:[]};
+                        reasons:procRs.slice(), n:0, sample:"", dx:[],
+                        auto:false, mixed:false};
       }
       var pg=procGroups[pk];
       procRs.forEach(function(rk){ if(pg.reasons.indexOf(rk)<0) pg.reasons.push(rk); });
+      if(e.auto) pg.auto=true;
+      if(e.autoMixed) pg.mixed=true;
       pg.n+=Math.max(1,e.anes.length+e.dental.length);
       if(e.date<pg.date) pg.date=e.date;
       if(e.date>pg.date2) pg.date2=e.date;
@@ -1250,7 +1429,8 @@ function buildReport(docs, A, base){
     var pg=procGroups[pk];
     var det=[pg.n+"회"+(pg.sample?" (예: "+pg.sample+")":"")];
     items.push({kind:"proc", date:pg.date2, dateFrom:pg.date, hosp:pg.hosp, dept:pg.dept, days:0,
-                dx:pg.dx.slice(0,2), detail:det, reasons:pg.reasons, level:"check"});
+                dx:pg.dx.slice(0,2), detail:det, reasons:pg.reasons, level:"check",
+                isAuto:!!pg.auto, autoMixed:!!pg.mixed});
   });
 
   /* --- 약물 항목 (성분 묶음당 한 줄) --- */
@@ -1314,11 +1494,12 @@ function buildReport(docs, A, base){
     if(!bundleMap[bk]){
       bundleMap[bk]={key:bk, first:g.first, last:g.last, list:[], reasons:[], level:"check",
                      max:0, runMax:0, days:0, hosp:{}, classes:[],
-                     cumDays:0, cumParts:[], drug30Basis:""};
+                     cumDays:0, cumParts:[], drug30Basis:"", rowsN:0, autoRows:0};
       bundles.push(bundleMap[bk]);
     }
     var bd=bundleMap[bk];
     bd.list.push(g); bd.days+=g.days;
+    bd.rowsN+=(g.rowsN||0); bd.autoRows+=(g.autoRows||0);
     if(g.max>bd.max) bd.max=g.max;
     if((g.runMax||0)>bd.runMax) bd.runMax=g.runMax||0;
     if(g.drug30Basis==="cum"){ bd.drug30Basis="cum"; bd.cumDays=g.cumDays||0; bd.cumParts=g.cumParts||[]; }
@@ -1338,7 +1519,9 @@ function buildReport(docs, A, base){
               cumDays:bd.cumDays||0, cumParts:bd.cumParts||[], drug30Basis:(bd.drug30Basis||"")};
     items.push({kind:"drug", date:bd.last, dateFrom:bd.first,
                 hosp:Object.keys(bd.hosp).filter(Boolean).slice(0,2).join("·"),
-                dx:[], detail:[], drug:drug, reasons:bd.reasons.slice(), level:bd.level});
+                dx:[], detail:[], drug:drug, reasons:bd.reasons.slice(), level:bd.level,
+                isAuto:(bd.autoRows>0 && bd.autoRows>=bd.rowsN),
+                autoMixed:(bd.autoRows>0 && bd.autoRows<bd.rowsN)});
   });
 
   /* --- 5년 내 같은 상병 7일 이상 통원 (단일 처방일수 + 누적 합산) --- */
@@ -1347,14 +1530,16 @@ function buildReport(docs, A, base){
     if(!g.code) return;
     var nm=dxNameClean(g.dx), key=normCode(g.code)+"|"+nm;
     t7seen[key]=1;
-    treat7.push({code:g.code, name:nm, days:g.outdays, count:g.outcount, first:g.first, last:g.last, cum:true});
+    treat7.push({code:g.code, name:nm, days:g.outdays, count:g.outcount, first:g.first, last:g.last, cum:true,
+                 autoDays:(g.autoOutdays||0), autoCount:(g.autoCount||0)});
   });
   /* 누적 묶음에 없는 단일 7일 통원(상병코드 없는 건 등) */
   A.single7.forEach(function(r){
     var nm=dxNameClean(r.dx), key=normCode(r.code)+"|"+nm;
     if(t7seen[key]) return;
     t7seen[key]=1;
-    treat7.push({code:r.code, name:nm, days:r.days, count:1, first:r.date, last:r.date, cum:false});
+    treat7.push({code:r.code, name:nm, days:r.days, count:1, first:r.date, last:r.date, cum:false,
+                 autoDays:(r.isAuto?r.days:0), autoCount:(r.isAuto?1:0)});
   });
   treat7.sort(function(a,b){ return b.last<a.last?-1:(b.last>a.last?1:0); });
   treat7.forEach(function(t){
@@ -1369,7 +1554,10 @@ function buildReport(docs, A, base){
                 dx:[t.name+(t.code?"("+kcdDisp(t.code)+")":"")],
                 dxName:t.name, code:t.code, cumDays:t.days, cumCount:t.count, cum:t.cum,
                 detail:["5년 내 누적 "+t.days+"일 / "+t.count+"회 ("+t.first+"~"+t.last+")"],
-                reasons:["treat7"], level:"check"});
+                reasons:["treat7"], level:"check",
+                autoDays:(t.autoDays||0),
+                isAuto:((t.autoDays||0)>0 && (t.autoDays||0)>=t.days),
+                autoMixed:((t.autoDays||0)>0 && (t.autoDays||0)<t.days)});
   });
 
   /* 3개월 통원은 날짜별로 한 줄 (같은 날 병원·약국 묶음) */
@@ -1664,6 +1852,11 @@ function buildReportText(rep, A, M, R, opt){
       if(opt.docs.rx) srcLine.push("처방조제정보 "+opt.docs.rx.rows.length+"건");
     }
     if(srcLine.length) L.push("자료: "+srcLine.join(" · "));
+    if(opt.autoN){
+      L.push(opt.autoHide
+        ? "자동차보험 진료 "+opt.autoN+"건은 빼고 계산했습니다."
+        : "자동차보험 진료 "+opt.autoN+"건이 포함되어 있습니다([자동차보험] 표기).");
+    }
   }
   L.push("");
 
@@ -1763,7 +1956,8 @@ function itemLine(it, maskH){
   }
   var why=" → "+it.reasons.map(reasonText).join(" · ");
   /* 청약서용 문구에는 병원·약국 이름을 넣지 않는다(날짜·병명·상병코드·치료내용만) */
-  return head+name+why;
+  /* 자동차보험으로 본 건은 앞에 표기를 붙여 구분한다 */
+  return (it.isAuto?"[자동차보험] ":"")+head+name+why;
 }
 
 /* 기존 호환용 (기본진료정보만 있을 때) */
@@ -1827,6 +2021,7 @@ function buildSummary(A,M,R,opt){
     docs:{basic:null, sebu:null, rx:null},
     rows:[], A:null, R:null, rep:null, auto:null,
     fileName:"", busy:false, strict:true,
+    autoHide:false, view:null, autoStat:{rows:0, sebu:0, rx:0, dateN:0},
     group:"all", sortDesc:true, shown:30,
     M:{surgery:"unknown", surgeryDate:"", recheck:"unknown", med30:"unknown", med:"unknown",
        suspect:"unknown", cancer:"unknown", major:"unknown", treat7:"unknown"}
@@ -1890,8 +2085,10 @@ function buildSummary(A,M,R,opt){
     ["basic","sebu","rx"].forEach(function(t){
       var d=state.docs[t];
       if(!d) missing.push(SRC_LABEL[t]);
+      var autoN=0;
+      if(d) for(var ai=0; ai<d.rows.length; ai++){ if(d.rows[ai].isAuto) autoN++; }
       html+="<div class='docr'><span class='dk'>"+SRC_LABEL[t]+"</span><span class='dv'>"+
-        (d ? d.rows.length.toLocaleString()+"건 · "+d.pages+"쪽" : "없음")+"</span></div>";
+        (d ? d.rows.length.toLocaleString()+"건 · "+d.pages+"쪽"+(autoN?" · 🚗 자보 "+autoN+"건":"") : "없음")+"</span></div>";
     });
     if(missing.length) html+="<p class='addnote'>"+missing.join(" · ")+
       " 는 아직 없어요. <b>+ PDF 더 추가하기</b>로 이어서 넣으면 한 번에 계산됩니다.</p>";
@@ -1940,9 +2137,11 @@ function buildSummary(A,M,R,opt){
         if(cur){
           /* 같은 종류를 또 넣으면 기존 내역 뒤에 이어 붙입니다 */
           state.docs[r.type]={name:r.name, pages:cur.pages+r.pages,
-                              rows:cur.rows.concat(r.rows), type:r.type};
+                              rows:cur.rows.concat(r.rows), type:r.type,
+                              insure:(cur.insure||r.insure)};
         }else{
-          state.docs[r.type]={name:r.name, pages:r.pages, rows:r.rows, type:r.type};
+          state.docs[r.type]={name:r.name, pages:r.pages, rows:r.rows, type:r.type,
+                              insure:r.insure};
         }
         added.push(SRC_LABEL[r.type]);
       });
@@ -1991,6 +2190,9 @@ function buildSummary(A,M,R,opt){
     var text="";
     for(var i=0;i<tc0.items.length;i++) text+=(tc0.items[i].str||"");
     var type=detectType(text, file.name);
+    /* 자보 전용 조회본인지 — '자동차보험총진료비' 열이 있는 판본은 문서 전체가 자보 내역
+       (건강보험 판본은 총 진료비 / 혜택받은 금액 / 내가 낸 의료비 열을 쓴다) */
+    var autoDoc=/자동차보험\s*총\s*진료비|자동차보험총진료비/.test(squash(text));
     var pageH=first.view?Math.abs(first.view[3]-first.view[1]):841.89;
     first.cleanup();
 
@@ -2012,7 +2214,8 @@ function buildSummary(A,M,R,opt){
       var ch=0;
       for(var k=0;k<tc.items.length;k++) ch+=(tc.items[k].str||"").length;
       chars+=ch; if(ch>0) textPages++;
-      var got=(type==="basic")?parsePage(tc.items,p):parseTablePage(tc.items,type,p,pageH);
+      var got=(type==="basic")?parsePage(tc.items,p,{autoDoc:autoDoc})
+                              :parseTablePage(tc.items,type,p,pageH,{autoDoc:autoDoc});
       rows=rows.concat(got);
       page.cleanup();
       prog(p, SRC_LABEL[type]+" 읽는 중");
@@ -2022,26 +2225,29 @@ function buildSummary(A,M,R,opt){
 
     if(!rows.length) throw new Error(SRC_LABEL[type]+" 표를 읽지 못했습니다");
     return {type:type, name:file.name, pages:pages, rows:rows, chars:chars,
-            secs:((performance.now()-t0)/1000)};
+            insure:(autoDoc?"auto":"health"), secs:((performance.now()-t0)/1000)};
   }
 
   /* ---------- 계산 ---------- */
   function refresh(){
     var bd=parseDate($("baseDate").value)||new Date();
-    var basic=state.docs.basic;
+    linkAuto(state.docs);
+    state.autoStat=autoStats(state.docs);
+    var vd=state.view=viewDocs(state.docs, state.autoHide);   /* 스위치 ON 이면 자보 행 제외 */
+    var basic=vd.basic;
     var rows=[];
     if(basic){
       rows=basic.rows;
     }else{
-      if(state.docs.sebu){
-        state.docs.sebu.rows.forEach(function(r){
+      if(vd.sebu){
+        vd.sebu.rows.forEach(function(r){
           var hd=splitHospDept(r.hosp||r.hospital,"");
           rows.push({seq:rows.length+1, date:r.date, hospital:hd.hosp, dept:"", inout:"",
             code:"", dx:(r.cat?r.cat+" ":"")+r.item, days:0, total:0, cov:0, paid:0});
         });
       }
-      if(state.docs.rx){
-        state.docs.rx.rows.forEach(function(r){
+      if(vd.rx){
+        vd.rx.rows.forEach(function(r){
           rows.push({seq:rows.length+1, date:r.date, hospital:(r.hosp||r.hospital||""), dept:"",
             inout:(r.kind==="입원"?"입원":""), code:"", dx:r.drug, days:0, total:0, cov:0, paid:0});
         });
@@ -2049,7 +2255,7 @@ function buildSummary(A,M,R,opt){
     }
     state.rows=rows;
     state.A=analyze(rows, bd);
-    state.rep=buildReport(state.docs, state.A, bd);
+    state.rep=buildReport(vd, state.A, bd);
     state.auto=autoFlags(state.rep);
     if(state.M.surgery==="unknown" && state.auto.surgery) state.M.surgeryDate=state.M.surgeryDate||state.auto.surgeryDate;
     state.R=judge(state.A, state.M, state.strict, state.auto);
@@ -2058,7 +2264,7 @@ function buildSummary(A,M,R,opt){
 
   function recompute(){
     if(!state.A) return;
-    state.rep=buildReport(state.docs, state.A, state.A.base);
+    state.rep=buildReport(state.view||state.docs, state.A, state.A.base);
     state.auto=autoFlags(state.rep);
     state.R=judge(state.A, state.M, state.strict, state.auto);
     renderAll();
@@ -2067,6 +2273,7 @@ function buildSummary(A,M,R,opt){
   function renderAll(){
     $("resultWrap").hidden=false;
     renderVerdict();
+    renderAutoBar();
     renderSummary();
     renderGrades();
     renderQuestions();
@@ -2111,6 +2318,38 @@ function buildSummary(A,M,R,opt){
     $("vWarn").textContent=adm?"1일 입원 건이 있습니다 · 응급실 당일 체류(6시간 미만)라면 3·2·5 이상도 가능":"";
     $("strictSw").setAttribute("aria-checked", String(state.strict));
   }
+  /* 자동차보험 스위치 */
+  function renderAutoBar(){
+    var bar=$("autoBar"), sw=$("autoSw"), note=$("autoNote");
+    if(!bar) return;
+    if(!state.A){ bar.hidden=true; return; }
+    bar.hidden=false;
+    var st=state.autoStat||{rows:0}, n=st.rows||0;
+    sw.setAttribute("aria-checked", String(!!state.autoHide));
+    if(!n){
+      bar.classList.add("quiet");
+      sw.disabled=true;
+      note.innerHTML="이 PDF에는 자동차보험으로 본 진료 내역이 없습니다.";
+      return;
+    }
+    bar.classList.remove("quiet");
+    sw.disabled=false;
+    /* 이 PDF가 자보 조회본이라 '모든 행'이 자보인지 (일부만 자보인 문서와 구분) */
+    var bRows=(state.docs.basic&&state.docs.basic.rows.length)||0;
+    var allAuto=bRows>0 && n>=bRows;
+    if(state.autoHide){
+      note.innerHTML="자동차보험 진료 <b>"+n+"건</b>을 빼고 계산했어요. 아래 건수·판정에 반영됩니다.";
+    }else{
+      note.innerHTML="자동차보험 진료 <b>"+n+"건</b> — 딱지를 달아 함께 보여주고 있어요."+
+        (allAuto?"<br>자동차보험 조회본 PDF라 "+n+"건 모두 자보 내역입니다.":"");
+    }
+  }
+  $("autoSw").addEventListener("click",function(){
+    if(this.disabled) return;
+    state.autoHide=!state.autoHide;
+    if(state.A) refresh(); else renderAutoBar();
+  });
+
   $("strictSw").addEventListener("click",function(){
     state.strict=!state.strict;
     this.setAttribute("aria-checked", String(state.strict));
@@ -2221,8 +2460,10 @@ function buildSummary(A,M,R,opt){
         tag="검사 포함";
       }
     }
-    return "<li class='irow'>"+
-      "<div class='itop'><span class='idate'>"+esc(date)+"</span>"+(tag?"<span class='itag'>"+esc(tag)+"</span>":"")+"</div>"+
+    var autoB=it.isAuto
+      ? "<span class='autob'>🚗 자동차보험"+(it.autoMixed?" 일부":"")+"</span>" : "";
+    return "<li class='irow"+(it.isAuto?" auto":"")+"'>"+
+      "<div class='itop'><span class='idate'>"+esc(date)+"</span>"+(tag?"<span class='itag'>"+esc(tag)+"</span>":"")+autoB+"</div>"+
       "<div class='iname'>"+esc(name)+(code?" <span class='icode'>"+esc(code)+"</span>":"")+"</div>"+
       (meta.length?"<div class='imeta'>"+esc(meta.join(" · "))+"</div>":"")+
       "</li>";
@@ -2373,27 +2614,28 @@ function buildSummary(A,M,R,opt){
   /* ---------- 진료 내역 ---------- */
   function allRows(){
     var out=[];
-    if(state.docs.basic){
-      state.docs.basic.rows.forEach(function(r){
+    var vd=state.view||state.docs;
+    if(vd.basic){
+      vd.basic.rows.forEach(function(r){
         var hd=splitHospDept(r.hospital,r.dept);
         out.push({src:"basic", seq:r.seq, date:r.date, hosp:hd.hosp, dept:hd.dept, inout:r.inout,
           code:r.code, name:dxNameClean(r.dx), days:r.days, amount:r.total, cat:"",
-          kind:"", group:(r.inout==="입원"?"adm":"out")});
+          kind:"", isAuto:!!r.isAuto, group:(r.inout==="입원"?"adm":"out")});
       });
     }
-    if(state.docs.sebu){
-      state.docs.sebu.rows.forEach(function(r){
+    if(vd.sebu){
+      vd.sebu.rows.forEach(function(r){
         var cls=classifyItem(r.item, r.cat), kind=cls?cls.kind:"";
         out.push({src:"sebu", seq:r.seq, date:r.date, hosp:r.hospital, dept:"", inout:"",
           code:"", name:r.item, days:Number(r.d3)||0, amount:0, cat:r.cat||"",
-          kind:kind, group:(kind==="surgery"?"surg":"seb")});
+          kind:kind, isAuto:!!r.isAuto, group:(kind==="surgery"?"surg":"seb")});
       });
     }
-    if(state.docs.rx){
-      state.docs.rx.rows.forEach(function(r){
+    if(vd.rx){
+      vd.rx.rows.forEach(function(r){
         out.push({src:"rx", seq:r.seq, date:r.date, hosp:r.hospital, dept:"", inout:(r.kind||""),
           code:"", name:r.drug, days:Number(r.d3)||0, amount:0, cat:(r.ingr||""),
-          kind:"", group:"rx"});
+          kind:"", isAuto:!!r.isAuto, group:"rx"});
       });
     }
     return out;
@@ -2416,9 +2658,10 @@ function buildSummary(A,M,R,opt){
     $("tlist").innerHTML=shown.length
       ? shown.map(function(r){
           var src=(r.src==="basic"?"기본":(r.src==="sebu"?"세부":"처방"));
-          return "<div class='li'><div class='li1'>"+
+          return "<div class='li"+(r.isAuto?" auto":"")+"'><div class='li1'>"+
             "<span class='lid'>"+esc(r.date.slice(2))+"</span>"+
             "<span class='lisrc'>"+src+"</span>"+
+            (r.isAuto?"<span class='mauto'>🚗</span>":"")+
             "<span class='lih'>"+esc(r.hosp||"")+"</span></div>"+
             "<div class='li2'>"+esc(r.name||"—")+
             (r.code?" <span class='icode'>"+esc(kcdDisp(r.code))+"</span>":"")+
@@ -2457,7 +2700,7 @@ function buildSummary(A,M,R,opt){
       return "<h3 class='sh3'>"+t+"<span class='n'>"+arr.length+"</span></h3><div class='mini'>"+
         show.map(function(h){
           return "<div class='mrow'><span class='md'>"+esc(h.date.slice(2))+"</span>"+
-            "<span class='mn'>"+esc(h.item)+"</span></div>";
+            "<span class='mn'>"+(h.isAuto?"<span class='mauto'>🚗</span>":"")+esc(h.item)+"</span></div>";
         }).join("")+(arr.length>LIM?"<p class='mmore'>외 "+(arr.length-LIM)+"건</p>":"")+"</div>";
     }
     var h=grp("수술",surg)+grp("검사",exam)+grp("마취·치과·처치",etc);
@@ -2478,7 +2721,7 @@ function buildSummary(A,M,R,opt){
       return "<h3 class='sh3'>"+t+"<span class='n'>"+arr.length+"종</span></h3><div class='mini'>"+
         show.map(function(g){
           return "<div class='mrow'><span class='md'>"+esc(g.first.slice(2))+"</span>"+
-            "<span class='mn'>"+esc(drugShort(g.label))+
+            "<span class='mn'>"+(g.autoRows&&g.rowsN&&g.autoRows>=g.rowsN?"<span class='mauto'>🚗</span>":"")+esc(drugShort(g.label))+
             "<span class='lin'>"+((g.drug30Basis==="cum"&&(g.cumDays||0)>=30)
               ?("동일 약물 누적 "+g.cumDays+"일"+(g.cumParts&&g.cumParts.length>1?" ("+cumPartsText(g.cumParts)+")":""))
               :("총 "+g.days+"일"+(g.max>=30?" · 단일 "+g.max+"일":((g.runMax>=30)?" · 연속 "+g.runMax+"일":""))))+"</span></span></div>";
@@ -2544,7 +2787,8 @@ function buildSummary(A,M,R,opt){
   function copyText(){
     if(!state.A) return "";
     return buildReportText(state.rep, state.A, state.M, state.R,
-      {docs:state.docs, maskHospital:false, strict:state.strict});
+      {docs:state.view||state.docs, maskHospital:false, strict:state.strict,
+       autoHide:state.autoHide, autoN:(state.autoStat||{}).rows||0});
   }
   function doCopy(msg){
     var txt=copyText(); if(!txt) return;
@@ -2587,9 +2831,12 @@ function buildSummary(A,M,R,opt){
     state.docs={basic:null,sebu:null,rx:null};
     state.rows=[]; state.A=null; state.R=null; state.rep=null; state.auto=null;
     state.fileName=""; state.shown=30; state.group="all"; state.sortDesc=true; state.strict=true;
+    state.autoHide=false; state.view=null; state.autoStat={rows:0,sebu:0,rx:0,dateN:0};
     state.M={surgery:"unknown",surgeryDate:"",recheck:"unknown",med30:"unknown",med:"unknown",
              suspect:"unknown",cancer:"unknown",major:"unknown",treat7:"unknown"};
     $("strictSw").setAttribute("aria-checked","true");
+    $("autoSw").setAttribute("aria-checked","false");
+    $("autoBar").hidden=true;
     $("status").hidden=true; $("progress").hidden=true;
     $("resultWrap").hidden=true; $("docList").innerHTML="";
     $("loadedCard").hidden=true; $("uploadCard").hidden=false;
@@ -2612,6 +2859,8 @@ function buildSummary(A,M,R,opt){
   /* 테스트용 노출 */
   window.PDFA={state:state, refresh:refresh, recompute:recompute, setTab:setTab,
     copyText:copyText, allRows:function(){ return allRows(); },
+    autoStats:autoStats, viewDocs:viewDocs, linkAuto:linkAuto,
+    setAutoHide:function(v){ state.autoHide=!!v; if(state.A) refresh(); },
     parsePage:parsePage, parseTablePage:parseTablePage, analyze:analyze, judge:judge,
     buildReport:buildReport, buildReportText:buildReportText, autoFlags:autoFlags};
 })();

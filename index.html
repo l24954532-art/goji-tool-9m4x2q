@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 고지분석기 v1.0.6 (2026-12-02) — + 소유자 워터마크(중겸 이다영 설계사)·무단 공유 금지 문구 · PDF 더 추가하기 버튼 · 핵심 요약 2탭 · 고지 항목을 입원/수술/7일↑통원/30일↑투약/확인필요로 분리 -->
+<!-- 고지분석기 v1.0.7 (2026-12-04) — + 동일 약물 누적 30일 합산(예: 12일 + 22일 = 34일) · 소유자 워터마크(중겸 이다영 설계사)·무단 공유 금지 문구 · PDF 더 추가하기 버튼 · 핵심 요약 2탭 · 고지 항목을 입원/수술/7일↑통원/30일↑투약/확인필요로 분리 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -840,9 +840,11 @@ function drugKey(row){
        ('mosapride citrate' / 'mosapridecitrate', 'soya avocado' / 'avocado soya' 모두 같은 키) */
   var ing=String(row.ingr||"").toLowerCase().replace(/[^a-z0-9]/g,"");
   if(ing) return ing.split("").sort().join("");
-  var d=squash(row.drug).toLowerCase();
-  d=d.replace(/\(.*$/,"").replace(/[0-9.]+(mg|g|ml|밀리그램|밀리그람|그램|엠엘).*$/,"");
-  return d;
+  var d=squash(row.drug||"").toLowerCase();
+  /* 괄호 부가설명(함량·제형·성분)은 어디에 있든 떼고, 구분기호는 붙여 쓴다 */
+  d=d.replace(/\([^)]*\)/g,"").replace(/\[[^\]]*\]/g,"").replace(/[·・\/,\-–—_]+/g,"");
+  d=d.replace(/[0-9.]+(mg|g|ml|밀리그램|밀리그람|그램|엠엘).*$/,"");
+  return d || squash(row.drug||"").toLowerCase();
 }
 function drugLabel(row){
   return String(row.drug||"").replace(/\s*_?\([^()]*\)\s*$/,"").trim() || row.ingr || "약품";
@@ -868,6 +870,27 @@ function longestRun(byDate){
     prevEnd=new Date(d.getTime()+Math.max(dd,1)*86400000);
   }
   return max;
+}
+
+/* 5년 창(처방 내역) 안의 날짜만 골라 낸다
+   — 5년이 지난 기록이 총 투약일수를 부풀리지 않게 */
+function winDays(byDate, from, to){
+  var map={}, list=[];
+  Object.keys(byDate||{}).forEach(function(d){
+    if(from && d<from) return;
+    if(to && d>to) return;
+    map[d]=byDate[d]; list.push(d);
+  });
+  list.sort();
+  return {map:map, list:list};
+}
+/* 처방 1회분 투약일수 → "12일 + 22일" (4회 이상이면 앞 3개만) */
+function cumPartsText(parts){
+  var a=(parts||[]).filter(function(x){ return Number(x)>0; });
+  if(!a.length) return "";
+  var head=a.slice(0,3).map(function(x){ return x+"일"; }).join(" + ");
+  if(a.length>3) head+=" 외 "+(a.length-3)+"회";
+  return head;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1234,9 +1257,12 @@ function buildReport(docs, A, base){
   var drugList=[];
   drugOrder.forEach(function(k){
     var g=drugGroups[k];
-    /* 날짜별 최대 투약일수로 합산 (병원·약국 중복 제거) */
+    /* 날짜별 최대 투약일수로 합산 (병원·약국 중복 제거)
+       — 5년 이내(기준일까지) 처방만 센다 */
+    var win=winDays(g.byDate, from5, baseStr);
+    g.win=win.map; g.winList=win.list;
     g.days=0; g.n=0; g.max=0;
-    Object.keys(g.byDate).forEach(function(d){ g.days+=g.byDate[d]; g.n++; if(g.byDate[d]>g.max) g.max=g.byDate[d]; });
+    win.list.forEach(function(d){ g.days+=g.byDate[d]; g.n++; if(g.byDate[d]>g.max) g.max=g.byDate[d]; });
     Object.keys(g.classes).forEach(function(ck){
       var c=g.classes[ck]; c.days=0; c.n=0;
       Object.keys(c.dates).forEach(function(d){ c.days+=c.dates[d]; c.n++; });
@@ -1250,10 +1276,19 @@ function buildReport(docs, A, base){
       if(c.class.chronic && (c.days>=30 || (!c.class.daysOnly && c.n>=3))) chronic=true;
     });
     if(chronic) rs.push("chronic");
-    /* 30일 이상 투약 — 한 번에 30일 이상 처방되거나(최대)
-       같은 약을 끊기지 않고 이어 받아 합산 30일 이상이 된 경우 */
-    var runMax=longestRun(g.byDate);
-    if(g.max>=30 || runMax>=30) rs.push("drug30");
+    /* 30일 이상 투약
+       ① 한 번에 30일 이상 처방 (단일 최대)
+       ② 같은 약을 끊기지 않고 이어 받아 연속 30일 이상 (처방일 간격 15일 이내)
+       ③ 날짜가 떨어져 있어도 같은 약을 여러 번 받아 누적 30일 이상
+          (예: 12일 처방 → 두 달 뒤 22일 처방 = 누적 34일) */
+    var runMax=longestRun(g.win);
+    var cumParts=g.winList.map(function(d){ return g.byDate[d]; });
+    var cumDays=g.days;
+    var drug30Basis="";
+    if(g.max>=30) drug30Basis="single";
+    else if(runMax>=30) drug30Basis="run";
+    else if(cumDays>=30 && cumParts.length>1) drug30Basis="cum";
+    if(drug30Basis) rs.push("drug30");
     var span=(parseDate(g.first)&&parseDate(g.last))?daysBetween(parseDate(g.first),parseDate(g.last)):0;
     if(!rs.length && g.rows.length>=3 && span>=90 && g.days>=60) rs.push("drugLong");
     if(!rs.length){
@@ -1262,7 +1297,8 @@ function buildReport(docs, A, base){
       return;
     }
     var level=(rs.indexOf("chronic")>=0||rs.indexOf("drug30")>=0)?"strong":"check";
-    var entry={key:k, label:g.label, ingr:g.ingr, days:g.days, max:g.max, n:g.rows.length, runMax:runMax,
+    var entry={key:k, label:g.label, ingr:g.ingr, days:g.days, max:g.max, n:g.n, runMax:runMax,
+               cumDays:cumDays, cumParts:cumParts, drug30Basis:drug30Basis,
                first:g.first, last:g.last, hosp:Object.keys(g.hosp).filter(Boolean),
                classes:clsLabels, reasons:rs, level:level, span:span};
     drugList.push(entry);
@@ -1272,17 +1308,21 @@ function buildReport(docs, A, base){
   /* 같은 처방(첫·끝 날짜가 같음)에서 나온 약은 한 줄로 묶는다 */
   var bundles=[], bundleMap={};
   drugList.forEach(function(g){
-    /* 같은 날 한 번에 나온 처방(첫=끝)만 한 줄로 묶고, 오래 이어진 약은 따로 */
-    var bk=g.first+"|"+g.last;
+    /* 같은 날 한 번에 나온 처방(첫=끝)만 한 줄로 묶고, 오래 이어진 약은 따로
+       — 누적 합산으로 잡힌 약은 근거(12일 + 22일)를 보여야 하므로 다른 약과 묶지 않는다 */
+    var bk=(g.drug30Basis==="cum")?("cum:"+g.key):(g.first+"|"+g.last);
     if(!bundleMap[bk]){
       bundleMap[bk]={key:bk, first:g.first, last:g.last, list:[], reasons:[], level:"check",
-                     max:0, runMax:0, days:0, hosp:{}, classes:[]};
+                     max:0, runMax:0, days:0, hosp:{}, classes:[],
+                     cumDays:0, cumParts:[], drug30Basis:""};
       bundles.push(bundleMap[bk]);
     }
     var bd=bundleMap[bk];
     bd.list.push(g); bd.days+=g.days;
     if(g.max>bd.max) bd.max=g.max;
     if((g.runMax||0)>bd.runMax) bd.runMax=g.runMax||0;
+    if(g.drug30Basis==="cum"){ bd.drug30Basis="cum"; bd.cumDays=g.cumDays||0; bd.cumParts=g.cumParts||[]; }
+    else if(g.drug30Basis && !bd.drug30Basis) bd.drug30Basis=g.drug30Basis;   /* 단일·연속 근거도 남긴다 */
     if(g.level==="strong") bd.level="strong";
     g.reasons.forEach(function(rk){ if(bd.reasons.indexOf(rk)<0) bd.reasons.push(rk); });
     g.classes.forEach(function(c){ if(bd.classes.indexOf(c)<0) bd.classes.push(c); });
@@ -1294,7 +1334,8 @@ function buildReport(docs, A, base){
     var label=names.length<=2?names.join(", "):names.slice(0,2).join(", ")+" 외 "+(names.length-2)+"종";
     var short=shorts.length<=2?shorts.join(", "):shorts.slice(0,2).join(", ")+" 외 "+(shorts.length-2)+"종";
     var drug={label:label, short:short, firstShort:drugShort(bd.list[0].label), ingr:(bd.list.length===1?bd.list[0].ingr:""), days:bd.days, max:bd.max, runMax:bd.runMax,
-              n:(bd.list.length===1?bd.list[0].n:bd.list.length), classes:bd.classes.slice(0,2), multi:bd.list.length>1};
+              n:(bd.list.length===1?bd.list[0].n:bd.list.length), classes:bd.classes.slice(0,2), multi:bd.list.length>1,
+              cumDays:bd.cumDays||0, cumParts:bd.cumParts||[], drug30Basis:(bd.drug30Basis||"")};
     items.push({kind:"drug", date:bd.last, dateFrom:bd.first,
                 hosp:Object.keys(bd.hosp).filter(Boolean).slice(0,2).join("·"),
                 dx:[], detail:[], drug:drug, reasons:bd.reasons.slice(), level:bd.level});
@@ -1377,7 +1418,9 @@ function autoFlags(rep){
     if(it.reasons.indexOf("drug30")>=0 && !f.med30){
       f.med30=true;
       var dd=it.drug||{};
-      f.med30Label=it.drug?((dd.short||dd.label)+" "+(dd.max>=30?(dd.max+"일 처방"):("연속 "+(dd.runMax||dd.max)+"일 복용"))):"";
+      f.med30Label=it.drug?((dd.short||dd.label)+" "+(dd.max>=30?(dd.max+"일 처방")
+        :(((dd.runMax||0)>=30)?("연속 "+dd.runMax+"일 복용")
+        :("동일 약물 누적 "+(dd.cumDays||dd.days||0)+"일 복용")))):"";
     }
     if(it.reasons.indexOf("exam")>=0 && !f.exam){ f.exam=true; f.examNote=it.date; }   /* 병원 이름은 요약에 넣지 않는다 */
   });
@@ -1704,8 +1747,12 @@ function itemLine(it, maskH){
          " / 통원 누적 "+it.cumDays+"일"+(it.cumCount>1?" · "+it.cumCount+"회":"");
   }else if(it.kind==="drug"){
     var d=it.drug;
-    name=d.multi?(" — "+d.label+" / "+d.n+"종 · "+(d.max>=30?("단일 최대 "+d.max+"일"):("연속 "+(d.runMax||d.max)+"일")))
-                :(" — "+d.label+(d.ingr?"("+d.ingr+")":"")+" / 총 "+d.days+"일"+(d.n>1?" · "+d.n+"회":"")+(d.max>=30?" · 단일 최대 "+d.max+"일":((d.runMax>=30)?" · 연속 "+d.runMax+"일":"")));
+    var cumTxt=(d.drug30Basis==="cum" && (d.cumDays||0)>=30)
+      ?("동일 약물 누적 "+d.cumDays+"일"+(d.cumParts&&d.cumParts.length>1?" ("+cumPartsText(d.cumParts)+")":"")):"";
+    /* 누적으로 잡힌 약은 총 투약일수와 누적일수가 같으니 한 번만 적는다 */
+    var doseTxt=cumTxt?((d.n>1?d.n+"회 · ":"")+cumTxt):("총 "+d.days+"일"+(d.n>1?" · "+d.n+"회":""));
+    name=d.multi?(" — "+d.label+" / "+d.n+"종 · "+(d.max>=30?("단일 최대 "+d.max+"일"):((d.runMax>=30)?("연속 "+d.runMax+"일"):cumTxt)))
+                :(" — "+d.label+(d.ingr?"("+d.ingr+")":"")+" / "+doseTxt+(d.max>=30?(" · 단일 최대 "+d.max+"일"):((d.runMax>=30)?(" · 연속 "+d.runMax+"일"):"")));
   }else{
     var parts=[];
     if(it.dx&&it.dx.length) parts.push(it.dx.join(", "));
@@ -2119,7 +2166,9 @@ function buildSummary(A,M,R,opt){
       name=(d.multi && d.n>1)
         ? ((d.firstShort||d.short||d.label||"약")+" 외 "+(d.n-1)+"종")
         : (d.short||d.label||"약");
-      meta.push("총 "+(d.days||0)+"일");
+      var cumMeta=(d.drug30Basis==="cum" && (d.cumDays||0)>=30)
+        ?("동일 약물 누적 "+d.cumDays+"일"+(d.cumParts&&d.cumParts.length>1?" ("+cumPartsText(d.cumParts)+")":"")):"";
+      meta.push(cumMeta||("총 "+(d.days||0)+"일"));   /* 누적이면 총일수와 같으므로 한 번만 */
       if(d.max>=30) meta.push("단일 "+d.max+"일");
       else if((d.runMax||0)>=30) meta.push("연속 "+d.runMax+"일");
       if(d.classes && d.classes.length) meta.push(d.classes.join(", "));
@@ -2430,7 +2479,9 @@ function buildSummary(A,M,R,opt){
         show.map(function(g){
           return "<div class='mrow'><span class='md'>"+esc(g.first.slice(2))+"</span>"+
             "<span class='mn'>"+esc(drugShort(g.label))+
-            "<span class='lin'>총 "+g.days+"일"+(g.max>=30?" · 단일 "+g.max+"일":((g.runMax>=30)?" · 연속 "+g.runMax+"일":""))+"</span></span></div>";
+            "<span class='lin'>"+((g.drug30Basis==="cum"&&(g.cumDays||0)>=30)
+              ?("동일 약물 누적 "+g.cumDays+"일"+(g.cumParts&&g.cumParts.length>1?" ("+cumPartsText(g.cumParts)+")":""))
+              :("총 "+g.days+"일"+(g.max>=30?" · 단일 "+g.max+"일":((g.runMax>=30)?" · 연속 "+g.runMax+"일":""))))+"</span></span></div>";
         }).join("")+(arr.length>LIM?"<p class='mmore'>외 "+(arr.length-LIM)+"종</p>":"")+"</div>";
     }
     var h=grp("30일 이상 투약",long30)+grp("상시 복용 의심",chronic)+grp("장기 복용",longterm);

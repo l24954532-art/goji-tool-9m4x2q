@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 고지분석기 v1.0.9 (2026-12-04) — + 자동차보험 스위치 ON 시 주의 문구('참고용이며, 자동차보험 치료도 상해 알릴의무 대상일 수 있습니다') 화면·복사 문구 반영 · 자동차보험(자보) 진료 구분·'🚗 자동차보험 빼고 보기' 스위치 · 자보 조회본 판본 대응 · 동일 약물 누적 30일 합산 · 소유자 워터마크(중겸 이다영 설계사)·무단 공유 금지 문구 · PDF 더 추가하기 버튼 · 핵심 요약 2탭 · 고지 항목을 입원/수술/7일↑통원/30일↑투약/확인필요로 분리 -->
+<!-- 고지분석기 v1.1.0 (2026-12-07) — + 치아보험 전용 필수 고지 3문항(틀니·1년 충치·5년 치주) · '🦷 치과 빼고 보기' 스위치 · [🦷 치과] 딱지 · 자동차보험 스위치 ON 주의 문구 · 소유자 워터마크 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -272,6 +272,84 @@ body{
 .mauto{font-size:10.5px; font-weight:800; color:#9a4d00; background:#fff1e0; border-radius:5px;
   padding:1.5px 5px; margin-right:5px; white-space:nowrap;}
 
+/* ── 보험 종류 전환 (일반·간편 / 치아보험) ── */
+.segmode{display:flex; gap:6px; background:#e8edf4; border-radius:14px; padding:4px; margin-bottom:8px;}
+.segmode button{flex:1; border:0; background:transparent; font-family:inherit; font-size:13.5px; font-weight:800;
+  color:var(--ink3); padding:10px 4px; border-radius:11px; cursor:pointer; letter-spacing:-.03em;
+  display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;}
+.segmode button[aria-pressed="true"]{background:#fff; color:var(--navy); box-shadow:0 1px 3px rgba(16,24,40,.1);}
+.segmode button[data-m="dental"][aria-pressed="true"]{background:#e4f7f1; color:#0b6b5e;}
+.segmode .nb{display:inline-block; min-width:17px; padding:1px 5px; border-radius:99px; background:#0d7a6b; color:#fff;
+  font-size:10.5px; font-weight:800; line-height:1.45; font-variant-numeric:tabular-nums;}
+.segmode button[data-m="dental"][aria-pressed="true"] .nb{background:#0b6b5e;}
+
+/* ── 치과 빼고 보기 (자동차보험과 같은 줄, 민트색) ── */
+.dentbar{padding:16px 20px 15px; border:1px solid #c9ece3; background:#f5fdfa;}
+.dentbar .abl{color:#0b6b5e;}
+.dentbar .abnote{color:#3d8377;}
+.dentbar .abnote b{color:#0b6b5e;}
+.dentbar .daut{display:block; margin:8px 0 0; padding-top:7px; border-top:1px dashed #c9ece3;
+  font-size:12px; font-weight:800; color:#0b6b5e; line-height:1.55; letter-spacing:-.01em;
+  word-break:keep-all; overflow-wrap:anywhere;}
+.dentbar.quiet{background:#f7f9fc; border-color:var(--line);}
+.dentbar.quiet .abl{color:var(--ink2);}
+.dentbar.quiet .abnote{color:var(--ink3);}
+.dentbar.quiet .sw[aria-checked="false"]{background:#e6ebf2;}
+.dentb{display:inline-block; font-size:11px; font-weight:800; letter-spacing:-.01em;
+  color:#0b6b5e; background:#e4f7f1; border:1px solid #bde8dd; border-radius:99px;
+  padding:2.5px 8px; white-space:nowrap;}
+.irow.dental{box-shadow:inset 3px 0 0 #6fd2bd; padding-left:12px;}
+.irow.auto.dental{box-shadow:inset 3px 0 0 #6fd2bd, inset 7px 0 0 #f6ae5c;}
+.irow.dental .idate{color:#2c8576;}
+.li.dental .lih{color:#0b6b5e;}
+.dmark{font-size:10.5px; font-weight:800; color:#0b6b5e; background:#e4f7f1; border-radius:5px;
+  padding:1.5px 5px; margin-right:5px; white-space:nowrap;}
+.itop{flex-wrap:wrap; row-gap:5px;}
+
+/* ── 치아보험 모드 ── */
+.dintro{margin:8px 0 0; font-size:13px; color:var(--ink2); line-height:1.6; word-break:keep-all;}
+.dintro b{color:#0b6b5e;}
+.dq{position:relative; padding-left:24px;}
+.dq::before{content:""; position:absolute; left:0; top:24px; bottom:24px; width:3px; border-radius:2px; background:#cfeee7;}
+.dq.yes::before{background:#e6a2a2;}
+.dq.no::before{background:#7fd6c2;}
+.dq.check::before{background:#f0c58a;}
+.dq.ask::before{background:#b9c9de;}
+.dqtop{display:flex; align-items:flex-start; gap:8px;}
+.dqn{flex:0 0 auto; font-size:15px; font-weight:800; color:#0b6b5e;}
+.dqt{flex:1; font-size:15.5px; font-weight:800; line-height:1.45; letter-spacing:-.025em; word-break:keep-all;}
+.dqt.long{font-size:14px; font-weight:700; line-height:1.55;}
+.dqst{display:inline-block; margin:12px 0 0; padding:5px 11px; border-radius:99px; font-size:12.5px; font-weight:800;}
+.dqst.yes{background:#fdecec; color:#a12020;}
+.dqst.no{background:var(--tealbg); color:var(--teal);}
+.dqst.check{background:var(--amberbg); color:var(--amber);}
+.dqst.ask{background:#eef2f8; color:#3d5680;}
+.dqans{display:inline-flex; gap:5px; margin-left:7px; vertical-align:3px;}
+.dqans span{font-size:11.5px; font-weight:800; color:var(--ink3); border:1px solid var(--line); border-radius:8px; padding:2.5px 8px;}
+.dqans span.on{color:#fff; background:#16325c; border-color:#16325c;}
+.dqe{margin:12px 0 0; font-size:13.5px; color:var(--ink2); line-height:1.6; word-break:keep-all;}
+.dqsub{margin:16px 0 0; padding-top:14px; border-top:1px dashed var(--line);
+  font-size:12.5px; font-weight:800; color:var(--amber); letter-spacing:-.01em;}
+.dqe b{color:var(--ink);}
+.dqlist{list-style:none; margin:10px 0 0; padding:0;}
+.dqlist li{padding:9px 0; border-top:1px solid var(--line); font-size:13px; color:var(--ink); line-height:1.5;}
+.dqlist li:first-child{border-top:0; padding-top:2px;}
+.dqlist .dd{font-size:12px; font-weight:700; color:var(--ink3); font-variant-numeric:tabular-nums;}
+.dqlist .di{display:block; margin-top:2px; font-size:12.5px; color:var(--ink2); word-break:keep-all;}
+.dqex{margin:12px 0 0; padding:10px 12px; border-radius:11px; background:#eaf6f3; color:#0b5c50;
+  font-size:12.5px; font-weight:800; line-height:1.55; word-break:keep-all;}
+.dqex.gray{background:#f2f6f5; color:#4b6b66; font-weight:700;}
+.dqex.gray b{color:#0b6b5e;}
+.dvrow{display:flex; align-items:baseline; gap:8px; padding:10px 0; border-top:1px solid var(--line); font-size:13px;}
+.dvrow:first-child{border-top:0;}
+.dvrow .dvd{flex:0 0 auto; color:var(--ink3); font-size:12px; font-weight:700; font-variant-numeric:tabular-nums;}
+.dvrow .dvn{flex:1; color:var(--ink); line-height:1.5; word-break:keep-all;}
+.dvrow .dvh{display:block; color:var(--ink3); font-size:11.5px; font-weight:700; margin-top:2px;}
+.dchip{display:inline-block; margin:4px 4px 0 0; padding:3px 8px; border-radius:8px; background:#f1f4f9;
+  color:var(--ink2); font-size:11.5px; font-weight:700;}
+.dchip.ex{background:#eaf6f3; color:#0b5c50;}
+.dempty{margin:10px 0 0; font-size:13px; color:var(--ink3);}
+
 /* ── 토스트 ── */
 .toast{position:fixed; left:50%; bottom:28px; transform:translate(-50%,14px); opacity:0; pointer-events:none;
   background:#111827; color:#fff; font-size:13.5px; font-weight:700; padding:13px 20px; border-radius:14px;
@@ -325,7 +403,11 @@ body{
   <div id="resultWrap" hidden>
 
     <div class="segwrap">
-      <div class="seg2" role="tablist" aria-label="화면 구분">
+      <div class="segmode" id="modeSeg" role="tablist" aria-label="보험 종류">
+        <button type="button" data-m="gen" aria-pressed="true" role="tab">🛡️ 일반 · 간편 보험</button>
+        <button type="button" data-m="dental" aria-pressed="false" role="tab">🦷 치아보험<span class="nb" id="dentBadge" hidden>0</span></button>
+      </div>
+      <div class="seg2" id="tabSeg" role="tablist" aria-label="화면 구분">
         <button type="button" data-p="sum" aria-pressed="true" role="tab">핵심 요약</button>
         <button type="button" data-p="detail" aria-pressed="false" role="tab">상세 보기</button>
       </div>
@@ -341,6 +423,15 @@ body{
                   aria-label="자동차보험 진료 빼고 보기"></button>
         </div>
         <p class="abnote" id="autoNote">자동차보험 내역을 확인하고 있어요.</p>
+      </section>
+
+      <section class="card dentbar" id="dentBar" hidden>
+        <div class="abrow">
+          <span class="abl"><span class="abi">🦷</span>치과 빼고 보기</span>
+          <button class="sw" type="button" id="dentSw" role="switch" aria-checked="false"
+                  aria-label="치과 진료 빼고 보기"></button>
+        </div>
+        <p class="abnote" id="dentNote">치과 진료 내역을 확인하고 있어요.</p>
       </section>
 
       <section class="card verdict">
@@ -433,6 +524,29 @@ body{
       </section>
 
       <p class="disc">심평원 PDF 기준 1차 스크리닝 참고용입니다. 소견서·검사 결과지·청약서 원문을 함께 확인하세요. 실제 인수 여부는 보험사 심사 결과에 따릅니다.</p>
+
+    </div>
+
+    <!-- ── 치아보험 ── -->
+    <div id="paneDental" hidden>
+
+      <section class="card">
+        <h2 class="sh">🦷 치아보험 필수 고지사항</h2>
+        <p class="dintro">청약서에서 고객에게 직접 확인하는 <b>3가지</b>입니다. 심평원 PDF에서 잡히는 기록을 함께 보여 드려요.</p>
+        <div id="dentalCards"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="sh">치과 진료 내역 <small id="dentVisitN">5년</small></h2>
+        <div id="dentalList"></div>
+      </section>
+
+      <section class="card">
+        <button class="copybtn" type="button" id="btnCopyDental">청약서용 치아 고지 문구 복사</button>
+        <p class="copynote">고객에게 그대로 읽어 주셔도 됩니다</p>
+      </section>
+
+      <p class="disc">심평원 PDF 기준 1차 스크리닝 참고용입니다. 틀니 착용 여부·치료 완치 여부는 청약서와 치과 진료기록으로 확인하세요.</p>
 
     </div>
   </div>
@@ -560,6 +674,38 @@ function colOf(r){
 var AUTO_RE=/자동차보험|자동차\s*보험|손해보험|자동차공제|자보(?!험)/;
 /* 자보를 빼고 볼 때 반드시 함께 보여 줄 주의 문구 */
 var AUTO_CAUT="※ 참고용이며, 자동차보험 치료도 상해 알릴의무 대상일 수 있습니다.";
+
+/* ── 치과(치아보험) — 자동차보험과 같은 방식으로 딱지를 달고 빼고 본다 ── */
+var DENTAL_CAUT="※ 참고용이며, 치과 치료·약물도 5년 내 같은 병명·30일 투약·수술 등에 해당하면 알릴의무 대상일 수 있습니다.";
+/* 진료과목·병원명으로 치과 진료를 알아본다 */
+var DENTAL_DEPT_RE=/치과|치주과|구강악안면외과|치과보존과|치과보철과|소아치과|구강내과/;
+var DENTAL_CODE_RE=/^K0[0-8]/;
+/* 치과 치료 항목 (기구·소모품 줄은 DEVICE_RE로 먼저 걸러 낸다) */
+var DENT_ITEM_RE=/발치|근관|충전|치석|레진|치주|치근|임플란트|크라운|브릿지|보철|인레이|온레이|아말감|의치|틀니|치관|와동|치수|치은|치조골|스케일링|치근활택|소파술|발수|글래스아이오노머/;
+/* 치아보험 필수 고지 3문항의 재료 */
+var DENTURE_RE=/틀니|의치|덴처|국소의치|총의치/;
+var CARIES_DX_RE=/치아우식|충치|치수염/;
+var CARIES_ITEM_RE=/충전|레진|아말감|글래스아이오노머|인레이|온레이|크라운|보철|브릿지|근관|신경치료|발수|와동|치수/;
+var PERIO_DX_RE=/치은염|치주염|치주질환|잇몸병|풍치|치주낭/;
+var PERIO_SURG_RE=/치주수술|잇몸수술|치은박리소파술|치주판막술|골이식|치조골성형/;
+var PERIO_LOSS_RE=/발치|치아상실|결손치|임플란트|매식|고정성가공의치|의치|틀니/;
+var PERIO_EXCEPT_RE=/스케일링|치석제거|치근활택|치주소파|소파술/;
+
+/* 기본진료 한 줄이 치과 진료인지 (진료과목·상병코드 K00~K08·병원명) */
+function isDentalBasicRow(r){
+  if(!r) return false;
+  if(DENTAL_CODE_RE.test(normCode(r.code))) return true;
+  if(DENTAL_DEPT_RE.test(String(r.dept||""))) return true;
+  if(/치과/.test(String(r.hospital||r.hosp||""))) return true;
+  return false;
+}
+/* 세부진료 항목 자체가 치과 치료인지 */
+function isDentalItem(s){
+  s=squash(s);
+  if(!s) return false;
+  if(DEVICE_RE.test(s)) return false;          /* BURR·FILE 등 기구 줄 */
+  return DENT_ITEM_RE.test(s);
+}
 function normDate(s){
   var m=/(\d{4})\D?(\d{2})\D?(\d{2})/.exec(String(s||""));
   return m?(m[1]+"-"+m[2]+"-"+m[3]):"";
@@ -1133,14 +1279,61 @@ function linkAuto(docs){
   if(docs.sebu) mark(docs.sebu.rows);
   if(docs.rx) mark(docs.rx.rows);
 }
-/* 스위치가 켜지면 자보 행을 뺀 사본으로 계산한다 (원본은 그대로 둔다) */
-function viewDocs(docs, hideAuto){
+
+/* ── 치과 진료 — 자보와 같은 방식(같은 날짜·같은 병원)으로 세부진료·처방까지 잇는다 ── */
+function dentalStats(docs){
+  var st={rows:0, sebu:0, rx:0, dates:{}, dateN:0};
+  if(docs){
+    if(docs.basic) docs.basic.rows.forEach(function(r){
+      if(!r.isDental) return; st.rows++; if(r.date) st.dates[r.date]=1;
+    });
+    if(docs.sebu) docs.sebu.rows.forEach(function(r){ if(r.isDental) st.sebu++; });
+    if(docs.rx) docs.rx.rows.forEach(function(r){ if(r.isDental) st.rx++; });
+  }
+  st.dateN=Object.keys(st.dates).length;
+  if(!st.rows) st.rows=st.dateN;
+  return st;
+}
+function linkDental(docs){
+  if(!docs || !docs.basic) {
+    /* 기본진료가 없어도 세부진료 항목만으로 치과를 표시한다 */
+    if(docs && docs.sebu) docs.sebu.rows.forEach(function(r){
+      if(!r.isDental && r.item && isDentalItem(r.item)) r.isDental=true;
+    });
+    return;
+  }
+  var set={}, hosp={};
+  docs.basic.rows.forEach(function(r){
+    r.isDental=isDentalBasicRow(r);
+    if(!r.isDental) return;
+    var hd=splitHospDept(r.hospital, r.dept);
+    if(r.date) set[r.date+"|"+squash(hd.hosp)]=1;
+    if(hd.hosp) hosp[squash(hd.hosp)]=1;
+  });
+  function mark(rows, itemLevel){
+    (rows||[]).forEach(function(r){
+      if(typeof r.isDental!=="boolean") r.isDental=false;
+      if(r.isDental) return;
+      var hd=splitHospDept(r.hosp||r.hospital||"","");
+      if((r.date && set[r.date+"|"+squash(hd.hosp)]) || hosp[squash(hd.hosp)]){
+        r.isDental=true; return;
+      }
+      if(itemLevel && r.item && isDentalItem(r.item)) r.isDental=true;
+    });
+  }
+  if(docs.sebu) mark(docs.sebu.rows, true);
+  if(docs.rx) mark(docs.rx.rows, false);
+}
+/* 스위치가 켜지면 그 행을 뺀 사본으로 계산한다 (원본은 그대로 둔다) */
+function viewDocs(docs, hideAuto, hideDental){
   if(!docs) return docs;
   function cut(d){
     if(!d) return null;
-    if(!hideAuto) return d;
-    return {name:d.name, pages:d.pages, type:d.type, insure:d.insure,
-            rows:d.rows.filter(function(r){ return !r.isAuto; })};
+    var keep=d.rows;
+    if(hideAuto) keep=keep.filter(function(r){ return !r.isAuto; });
+    if(hideDental) keep=keep.filter(function(r){ return !r.isDental; });
+    if(keep===d.rows) return d;
+    return {name:d.name, pages:d.pages, type:d.type, insure:d.insure, text:d.text, rows:keep};
   }
   return {basic:cut(docs.basic), sebu:cut(docs.sebu), rx:cut(docs.rx)};
 }
@@ -1170,12 +1363,13 @@ function analyze(rows, baseDate){
   for(var i=0;i<y5.rows.length;i++){
     var r=y5.rows[i];
     var key=(r.code||"")+"|"+(r.dx||"");
-    if(!map[key]) map[key]={code:r.code, dx:r.dx, count:0, days:0, outdays:0, outcount:0, first:r.date, last:r.date, admit:0, pharmacy:0, autoOutdays:0, autoCount:0};
+    if(!map[key]) map[key]={code:r.code, dx:r.dx, count:0, days:0, outdays:0, outcount:0, first:r.date, last:r.date, admit:0, pharmacy:0, autoOutdays:0, autoCount:0, dentOutdays:0, dentCount:0};
     var g=map[key];
     g.count++; g.days+=r.days; g.admit+=(r.inout==="입원")?1:0; g.pharmacy+=isPharmacy(r)?1:0;
     /* 통원(입원·약국 조제 제외) 기준 누적 — ④ ‘7일 이상 치료’는 통원 치료로 본다 */
     if(r.inout!=="입원" && !isPharmacy(r)){ g.outdays+=r.days; g.outcount++; }
     if(r.isAuto){ g.autoCount++; if(r.inout!=="입원" && !isPharmacy(r)) g.autoOutdays+=r.days; }
+    if(r.isDental){ g.dentCount++; if(r.inout!=="입원" && !isPharmacy(r)) g.dentOutdays+=r.days; }
     if(r.date<g.first) g.first=r.date;
     if(r.date>g.last) g.last=r.date;
     if(r.date>=from1) g.in1=true;
@@ -1252,17 +1446,20 @@ function buildReport(docs, A, base){
     if(!events[k]){
       events[k]={date:date, hosp:hosp, dept:"", dx:[], inout:"", admits:0, days:0,
                  items:[], exams:[], anes:[], dental:[], procs:[], src:{},
-                 rowsN:0, autoRows:0, auto:false, autoMixed:false};
+                 rowsN:0, autoRows:0, auto:false, autoMixed:false,
+                 dentRows:0, isDent:false, dentMixed:false};
       keyList.push(k);
     }
     return events[k];
   }
-  /* 같은 방문 안에서 자보 행이 몇 개인지 센다 (전부 자보 / 일부 자보 구분) */
-  function markAuto(e, isAuto){
+  /* 같은 방문 안에서 자보·치과 행이 몇 개인지 센다 (전부 / 일부 구분) */
+  function markRow(e, isAuto, isDent){
     if(!e) return;
     e.rowsN++;
     if(isAuto){ e.autoRows++; e.auto=true; }
     if(e.auto && e.autoRows<e.rowsN) e.autoMixed=true;
+    if(isDent){ e.dentRows++; e.isDent=true; }
+    if(e.isDent && e.dentRows<e.rowsN) e.dentMixed=true;
   }
 
   /* --- 기본진료정보 --- */
@@ -1272,7 +1469,7 @@ function buildReport(docs, A, base){
       var e=ev(r.date, hd.hosp);
       if(!e) return;
       e.src.basic=1;
-      markAuto(e, r.isAuto);
+      markRow(e, r.isAuto, r.isDental);
       if(hd.dept && !e.dept) e.dept=hd.dept;
       var nm=dxNameClean(r.dx);
       if(nm && !/^해당\s*없음$/.test(nm)){
@@ -1293,12 +1490,12 @@ function buildReport(docs, A, base){
       var e=ev(r.date, r.hosp||r.hospital);
       if(!e) return;
       e.src.sebu=1;
-      markAuto(e, r.isAuto);
+      markRow(e, r.isAuto, r.isDental);
       var s=squash(r.item);
       if(/입원환자/.test(s)){ e.inout="입원"; e.admits=e.admits||1; }
       var cls=classifyItem(r.item, r.cat);
       if(!cls) return;
-      var rec={date:r.date, hosp:r.hosp||r.hospital, item:r.item, cat:r.cat, kind:cls.kind, label:cls.label, strong:cls.strong, isAuto:!!r.isAuto};
+      var rec={date:r.date, hosp:r.hosp||r.hospital, item:r.item, cat:r.cat, kind:cls.kind, label:cls.label, strong:cls.strong, isAuto:!!r.isAuto, isDental:!!r.isDental};
       sebuHits.push(rec);
       if(cls.kind==="surgery") e.items.push(rec);
       else if(cls.kind==="exam") e.exams.push(rec);
@@ -1315,7 +1512,7 @@ function buildReport(docs, A, base){
       var e=ev(r.date, r.hosp||r.hospital);
       if(e){
         e.src.rx=1;
-        markAuto(e, r.isAuto);
+        markRow(e, r.isAuto, r.isDental);
         if(r.kind==="입원"){ e.inout="입원"; e.admits=e.admits||1; }
       }
       var dd=Number(r.d3)||0;
@@ -1329,6 +1526,7 @@ function buildReport(docs, A, base){
       g.rows.push(r);
       g.rowsN=(g.rowsN||0)+1;
       if(r.isAuto) g.autoRows=(g.autoRows||0)+1;
+      if(r.isDental) g.dentRows=(g.dentRows||0)+1;
       /* 같은 처방이 병원·약국 양쪽에 찍히므로 날짜별로 한 번만 센다 */
       if(!g.byDate[r.date] || dd>g.byDate[r.date]) g.byDate[r.date]=dd;
       if(r.date<g.first) g.first=r.date;
@@ -1386,13 +1584,15 @@ function buildReport(docs, A, base){
     if(strongRs.length){
       items.push({kind:"visit", date:e.date, hosp:e.hosp, dept:e.dept, dx:dxNames, days:e.days,
                   detail:details, reasons:rs, level:"strong",
-                  isAuto:!!e.auto, autoMixed:!!e.autoMixed});
+                  isAuto:!!e.auto, autoMixed:!!e.autoMixed,
+                  isDental:!!e.isDent, dentalMixed:!!e.dentMixed});
       return;
     }
     if(checkRs.length){
       items.push({kind:"visit", date:e.date, hosp:e.hosp, dept:e.dept, dx:dxNames, days:e.days,
                   detail:details, reasons:rs, level:"check",
-                  isAuto:!!e.auto, autoMixed:!!e.autoMixed});
+                  isAuto:!!e.auto, autoMixed:!!e.autoMixed,
+                  isDental:!!e.isDent, dentalMixed:!!e.dentMixed});
       return;
     }
     if(procRs.length){
@@ -1400,12 +1600,14 @@ function buildReport(docs, A, base){
       if(!procGroups[pk]){
         procGroups[pk]={date:e.date, date2:e.date, hosp:e.hosp, dept:e.dept,
                         reasons:procRs.slice(), n:0, sample:"", dx:[],
-                        auto:false, mixed:false};
+                        auto:false, mixed:false, dent:false, dmixed:false};
       }
       var pg=procGroups[pk];
       procRs.forEach(function(rk){ if(pg.reasons.indexOf(rk)<0) pg.reasons.push(rk); });
       if(e.auto) pg.auto=true;
       if(e.autoMixed) pg.mixed=true;
+      if(e.isDent) pg.dent=true;
+      if(e.dentMixed) pg.dmixed=true;
       pg.n+=Math.max(1,e.anes.length+e.dental.length);
       if(e.date<pg.date) pg.date=e.date;
       if(e.date>pg.date2) pg.date2=e.date;
@@ -1436,7 +1638,8 @@ function buildReport(docs, A, base){
     var det=[pg.n+"회"+(pg.sample?" (예: "+pg.sample+")":"")];
     items.push({kind:"proc", date:pg.date2, dateFrom:pg.date, hosp:pg.hosp, dept:pg.dept, days:0,
                 dx:pg.dx.slice(0,2), detail:det, reasons:pg.reasons, level:"check",
-                isAuto:!!pg.auto, autoMixed:!!pg.mixed});
+                isAuto:!!pg.auto, autoMixed:!!pg.mixed,
+                isDental:!!pg.dent, dentalMixed:!!pg.dmixed});
   });
 
   /* --- 약물 항목 (성분 묶음당 한 줄) --- */
@@ -1500,12 +1703,12 @@ function buildReport(docs, A, base){
     if(!bundleMap[bk]){
       bundleMap[bk]={key:bk, first:g.first, last:g.last, list:[], reasons:[], level:"check",
                      max:0, runMax:0, days:0, hosp:{}, classes:[],
-                     cumDays:0, cumParts:[], drug30Basis:"", rowsN:0, autoRows:0};
+                     cumDays:0, cumParts:[], drug30Basis:"", rowsN:0, autoRows:0, dentRows:0};
       bundles.push(bundleMap[bk]);
     }
     var bd=bundleMap[bk];
     bd.list.push(g); bd.days+=g.days;
-    bd.rowsN+=(g.rowsN||0); bd.autoRows+=(g.autoRows||0);
+    bd.rowsN+=(g.rowsN||0); bd.autoRows+=(g.autoRows||0); bd.dentRows+=(g.dentRows||0);
     if(g.max>bd.max) bd.max=g.max;
     if((g.runMax||0)>bd.runMax) bd.runMax=g.runMax||0;
     if(g.drug30Basis==="cum"){ bd.drug30Basis="cum"; bd.cumDays=g.cumDays||0; bd.cumParts=g.cumParts||[]; }
@@ -1527,7 +1730,9 @@ function buildReport(docs, A, base){
                 hosp:Object.keys(bd.hosp).filter(Boolean).slice(0,2).join("·"),
                 dx:[], detail:[], drug:drug, reasons:bd.reasons.slice(), level:bd.level,
                 isAuto:(bd.autoRows>0 && bd.autoRows>=bd.rowsN),
-                autoMixed:(bd.autoRows>0 && bd.autoRows<bd.rowsN)});
+                autoMixed:(bd.autoRows>0 && bd.autoRows<bd.rowsN),
+                isDental:(bd.dentRows>0 && bd.dentRows>=bd.rowsN),
+                dentalMixed:(bd.dentRows>0 && bd.dentRows<bd.rowsN)});
   });
 
   /* --- 5년 내 같은 상병 7일 이상 통원 (단일 처방일수 + 누적 합산) --- */
@@ -1537,7 +1742,8 @@ function buildReport(docs, A, base){
     var nm=dxNameClean(g.dx), key=normCode(g.code)+"|"+nm;
     t7seen[key]=1;
     treat7.push({code:g.code, name:nm, days:g.outdays, count:g.outcount, first:g.first, last:g.last, cum:true,
-                 autoDays:(g.autoOutdays||0), autoCount:(g.autoCount||0)});
+                 autoDays:(g.autoOutdays||0), autoCount:(g.autoCount||0),
+                 dentDays:(g.dentOutdays||0), dentCount:(g.dentCount||0)});
   });
   /* 누적 묶음에 없는 단일 7일 통원(상병코드 없는 건 등) */
   A.single7.forEach(function(r){
@@ -1545,7 +1751,8 @@ function buildReport(docs, A, base){
     if(t7seen[key]) return;
     t7seen[key]=1;
     treat7.push({code:r.code, name:nm, days:r.days, count:1, first:r.date, last:r.date, cum:false,
-                 autoDays:(r.isAuto?r.days:0), autoCount:(r.isAuto?1:0)});
+                 autoDays:(r.isAuto?r.days:0), autoCount:(r.isAuto?1:0),
+                 dentDays:(r.isDental?r.days:0), dentCount:(r.isDental?1:0)});
   });
   treat7.sort(function(a,b){ return b.last<a.last?-1:(b.last>a.last?1:0); });
   treat7.forEach(function(t){
@@ -1563,7 +1770,9 @@ function buildReport(docs, A, base){
                 reasons:["treat7"], level:"check",
                 autoDays:(t.autoDays||0),
                 isAuto:((t.autoDays||0)>0 && (t.autoDays||0)>=t.days),
-                autoMixed:((t.autoDays||0)>0 && (t.autoDays||0)<t.days)});
+                autoMixed:((t.autoDays||0)>0 && (t.autoDays||0)<t.days),
+                isDental:((t.dentDays||0)>0 && (t.dentDays||0)>=t.days),
+                dentalMixed:((t.dentDays||0)>0 && (t.dentDays||0)<t.days)});
   });
 
   /* 3개월 통원은 날짜별로 한 줄 (같은 날 병원·약국 묶음) */
@@ -1864,6 +2073,12 @@ function buildReportText(rep, A, M, R, opt){
         : "자동차보험 진료 "+opt.autoN+"건이 포함되어 있습니다([자동차보험] 표기).");
       if(opt.autoHide) L.push(AUTO_CAUT);
     }
+    if(opt.dentalN){
+      L.push(opt.dentalHide
+        ? "치과 진료 "+opt.dentalN+"건은 빼고 계산했습니다."
+        : "치과 진료 "+opt.dentalN+"건이 포함되어 있습니다([치과] 표기).");
+      if(opt.dentalHide) L.push(DENTAL_CAUT);
+    }
   }
   L.push("");
 
@@ -1964,7 +2179,7 @@ function itemLine(it, maskH){
   var why=" → "+it.reasons.map(reasonText).join(" · ");
   /* 청약서용 문구에는 병원·약국 이름을 넣지 않는다(날짜·병명·상병코드·치료내용만) */
   /* 자동차보험으로 본 건은 앞에 표기를 붙여 구분한다 */
-  return (it.isAuto?"[자동차보험] ":"")+head+name+why;
+  return (it.isAuto?"[자동차보험] ":"")+(it.isDental?"[치과] ":"")+head+name+why;
 }
 
 /* 기존 호환용 (기본진료정보만 있을 때) */
@@ -2020,6 +2235,264 @@ function buildSummary(A,M,R,opt){
   L.push("※ 본 분석기는 심평원 기본진료정보 PDF 기준 1차 스크리닝 참고용이며, 의사 소견서·검진 결과지·투약 상세내역 및 각 보험사 청약서 원문을 반드시 함께 확인하세요.");
   return L.join("\n");
 }
+
+/* ═══════════════════════════════════════════════════════════
+   11) 치아보험 전용 필수 고지 3문항
+      · 청약서 문구(사용자 첨부 이미지) 그대로 3가지를 본다
+      · 심평원 PDF로 '단정'할 수 있는 것과 '청약서에서 확인할 것'을 나눈다
+   ═══════════════════════════════════════════════════════════ */
+function dentalVisits(docs){
+  var visits={}, order=[];
+  function V(date, hosp, dept){
+    if(!date) return null;
+    var k=date+"|"+squash(hosp||"");
+    if(!visits[k]){
+      visits[k]={date:date, hosp:hosp||"", dept:dept||"", dx:[], items:[], drugs:[], basic:false};
+      order.push(k);
+    }
+    var v=visits[k];
+    if(!v.dept && dept) v.dept=dept;
+    return v;
+  }
+  if(docs && docs.basic) docs.basic.rows.forEach(function(r){
+    if(!r.isDental) return;
+    var hd=splitHospDept(r.hospital, r.dept);
+    var v=V(r.date, hd.hosp, hd.dept);
+    if(!v) return;
+    v.basic=true;
+    var nm=dxNameClean(r.dx);
+    if(nm && !/^해당\s*없음$/.test(nm)){
+      var dup=false;
+      for(var i=0;i<v.dx.length;i++) if(v.dx[i].code===r.code && v.dx[i].name===nm) dup=true;
+      if(!dup) v.dx.push({code:r.code||"", name:nm});
+    }
+  });
+  function addRows(rows, kind){
+    (rows||[]).forEach(function(r){
+      if(!r.isDental) return;
+      var hd=splitHospDept(r.hosp||r.hospital||"","");
+      var v=V(r.date, hd.hosp, "");
+      if(!v) return;
+      if(kind==="sebu") v.items.push({item:r.item||"", cat:r.cat||""});
+      else v.drugs.push({drug:r.drug||"", ingr:r.ingr||"", days:Number(r.d3)||0});
+    });
+  }
+  addRows(docs && docs.sebu ? docs.sebu.rows : null, "sebu");
+  addRows(docs && docs.rx ? docs.rx.rows : null, "rx");
+  return order.map(function(k){ return visits[k]; });
+}
+
+function dentalReport(docs, base){
+  base=base||new Date();
+  var baseStr=ymd(base);
+  var from1=ymd(addMonths(base,-12)), from5=ymd(addMonths(base,-60));
+  var all=dentalVisits(docs);
+
+  /* ── ① 현재 틀니 — PDF로는 '현재 착용'을 단정할 수 없다 ── */
+  var denture=[], pdfWord=false;
+  all.forEach(function(v){
+    v.dx.forEach(function(d){
+      if(DENTURE_RE.test(d.name)) denture.push({date:v.date, hosp:v.hosp, name:d.name, code:d.code, src:"진단명"});
+    });
+    v.items.forEach(function(it){
+      if(DENTURE_RE.test(squash(it.item))) denture.push({date:v.date, hosp:v.hosp, name:it.item, code:"", src:"세부진료"});
+    });
+  });
+  denture.sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
+  ["basic","sebu","rx"].forEach(function(t){
+    if(docs && docs[t] && docs[t].text && DENTURE_RE.test(docs[t].text)) pdfWord=true;
+  });
+
+  /* ── ② 최근 1년 충치(치아우식증) ── */
+  var caries=[];
+  all.forEach(function(v){
+    if(v.date<from1 || v.date>baseStr) return;
+    var ddx=[];
+    v.dx.forEach(function(d){
+      if(/^K02/.test(normCode(d.code)) || CARIES_DX_RE.test(d.name)) ddx.push(d);
+    });
+    var items=[];
+    v.items.forEach(function(it){
+      var s2=squash(it.item);
+      if(DEVICE_RE.test(s2)) return;
+      if(CARIES_ITEM_RE.test(s2)) items.push(it.item);
+    });
+    if(ddx.length || items.length){
+      caries.push({date:v.date, hosp:v.hosp, dept:v.dept, dx:ddx, items:items, drugs:v.drugs.slice(0,3)});
+    }
+  });
+  caries.sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
+
+  /* ── ③ 최근 5년 치주질환 — 자연치 상실·치주수술 / 스케일링류는 따로 ── */
+  var pYes=[], pCheck=[], pExcept=[];
+  all.forEach(function(v){
+    if(v.date<from5 || v.date>baseStr) return;
+    var pdx=v.dx.filter(function(d){ return /^K05/.test(normCode(d.code)) || PERIO_DX_RE.test(d.name); });
+    var surg=[], loss=[], except=[], other=[];
+    v.items.forEach(function(it){
+      var s2=squash(it.item);
+      if(DEVICE_RE.test(s2)) return;
+      if(PERIO_SURG_RE.test(s2)) surg.push(it.item);
+      else if(PERIO_LOSS_RE.test(s2)) loss.push(it.item);
+      else if(PERIO_EXCEPT_RE.test(s2)) except.push(it.item);
+      else if(/충전|레진|아말감|크라운|보철|브릿지|근관|발수|와동|치수/.test(s2)) other.push(it.item);
+    });
+    var rec={date:v.date, hosp:v.hosp, dept:v.dept,
+             codes:pdx.map(function(d){ return {code:d.code, name:d.name}; }),
+             surg:surg, loss:loss, except:except, other:other,
+             noDetail:!v.items.length};
+    if(pdx.length){
+      if(surg.length || loss.length) pYes.push(rec);
+      else if(except.length) pExcept.push(rec);
+      else if(rec.noDetail) pCheck.push(rec);      /* K05만 있고 세부내역 없음 */
+      else pExcept.push(rec);                      /* 상실·수술 기록 없음 */
+    }else{
+      if(surg.length || loss.length) pCheck.push(rec);   /* 치주 상병이 아닌 발치·수술 → 원인 확인 */
+      else if(except.length) pExcept.push(rec);
+    }
+  });
+  [[pYes,"date"],[pCheck,"date"],[pExcept,"date"]].forEach(function(pair){
+    pair[0].sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
+  });
+
+  var pAnswer = pYes.length ? "yes" : (pCheck.length ? "check" : "no");
+
+  return {
+    baseStr:baseStr, from1:from1, from5:from5,
+    denture:{list:denture, pdfWord:pdfWord},
+    caries:{answer:(caries.length?"yes":"no"), list:caries},
+    perio:{answer:pAnswer, yes:pYes, check:pCheck, except:pExcept},
+    visits:all.filter(function(v){ return v.date>=from5 && v.date<=baseStr; })
+               .sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); }),
+    count:all.length, hasSebu:!!(docs&&docs.sebu),
+    countAll:all.length
+  };
+}
+
+/* 치과 진료 내역에 보여 줄 '치료' 항목만 — 기구·마취·방사선·진찰료는 뺀다 */
+var DENT_NOISE_RE=/진찰료|의약품관리료|재진|초진|마취|인주|주사|방사선|파노라마|치근단|측정검사|BURR|FILE|KETAC|와동형성|근관확대|근관성형|근관세척/;
+function dentalFocusItems(items){
+  var seen={}, out=[];
+  (items||[]).forEach(function(it){
+    var s=squash(it.item||"");
+    if(!s || DEVICE_RE.test(s) || DENT_NOISE_RE.test(s)) return;
+    if(!DENT_ITEM_RE.test(s)) return;
+    if(seen[s]) return;
+    seen[s]=1; out.push(it.item);
+  });
+  return out;
+}
+
+/* 치아보험 항목 한 줄에 붙는 짧은 설명 */
+function dentalDxText(codes){
+  if(!codes || !codes.length) return "";
+  return codes.map(function(d){
+    return dxNameClean(d.name)+(d.code?"("+kcdDisp(d.code)+")":"");
+  }).join(", ");
+}
+
+function buildDentalText(dr, docs){
+  var L=[];
+  L.push("[치아보험 필수 고지사항 정리]");
+  L.push("작성 기준일: "+dr.baseStr+" (청약 예정일 기준)");
+  if(docs){
+    var src=[];
+    if(docs.basic) src.push("기본진료정보 "+docs.basic.rows.length+"건");
+    if(docs.sebu) src.push("세부진료정보 "+docs.sebu.rows.length+"건");
+    if(docs.rx) src.push("처방조제정보 "+docs.rx.rows.length+"건");
+    if(src.length) L.push("자료: "+src.join(" · "));
+  }
+  L.push("");
+
+  /* ① */
+  L.push("■ ① 현재 틀니를 하고 계십니까?");
+  L.push("· 심평원 자료로는 현재 착용 여부를 알 수 없습니다 → 청약서에서 직접 확인");
+  if(dr.denture.list.length){
+    L.push("· 참고 기록(틀니·의치 관련)");
+    dr.denture.list.slice(0,5).forEach(function(d){
+      L.push("  - "+d.date+" · "+d.name+(d.code?"("+kcdDisp(d.code)+")":""));
+    });
+    if(dr.denture.list.length>5) L.push("  - 외 "+(dr.denture.list.length-5)+"건");
+  }else if(dr.denture.pdfWord){
+    L.push("· PDF 문구에 '틀니·의치' 표현이 있습니다 (날짜 확인 필요)");
+  }else{
+    L.push("· 참고: 틀니·의치 관련 기록은 없습니다");
+  }
+  L.push("");
+
+  /* ② */
+  L.push("■ ② 최근 1년 이내 충치(치아우식증)로 진찰·검사·치료(충전·보철)·투약");
+  if(dr.caries.answer==="yes"){
+    L.push("→ 예 (해당)");
+    dr.caries.list.forEach(function(c){
+      var bits=[];
+      var dx=dentalDxText(c.dx);
+      if(dx) bits.push(dx);
+      if(c.items.length) bits.push(c.items.slice(0,4).join(", "));
+      if(c.drugs.length) bits.push("처방 "+c.drugs.map(function(d){ return drugShort(d.drug); }).join(", "));
+      L.push("  · "+c.date+(bits.length?" / "+bits.join(" / "):""));
+    });
+  }else{
+    L.push("→ 아니오 (1년 이내 충치·치료 기록 없음)");
+  }
+  L.push("💡 충치 치료한 지 1년 이내라도 치료 종료 후 완치만 되면 즉시 가입 가능!");
+  L.push("");
+
+  /* ③ */
+  L.push("■ ③ 최근 5년 이내 치주질환으로 자연치 1개 이상 상실·치주수술");
+  if(dr.perio.answer==="yes"){
+    L.push("→ 예 (해당)");
+    dr.perio.yes.forEach(function(c){
+      var bits=[];
+      var dx=dentalDxText(c.codes);
+      if(dx) bits.push(dx);
+      var ev=c.surg.concat(c.loss);
+      if(ev.length) bits.push(ev.slice(0,4).join(", "));
+      L.push("  · "+c.date+(bits.length?" / "+bits.join(" / "):""));
+    });
+  }else if(dr.perio.answer==="check"){
+    L.push("→ 확인 필요 (세부진료내역 확인 필요 — 스케일링·소파술인지 수술·발치인지 구분)");
+    dr.perio.check.forEach(function(c){
+      var bits=[];
+      var dx=dentalDxText(c.codes);
+      if(dx) bits.push(dx);
+      var ev=c.surg.concat(c.loss);
+      if(ev.length) bits.push(ev.slice(0,4).join(", "));
+      bits.push(c.codes.length ? "세부진료내역 없음(스케일링·소파술인지 수술·발치인지 구분)"
+                               : "치주질환 상병 없음(발치·수술 원인 확인)");
+      L.push("  · "+c.date+(bits.length?" / "+bits.join(" / "):""));
+    });
+  }else{
+    L.push("→ 아니오 (5년 이내 치주질환 상실·수술 기록 없음)");
+  }
+  if(dr.perio.except.length){
+    L.push("· 참고(고지 대상 아님): 스케일링·치근활택술·소파술만 시행한 기록 "+dr.perio.except.length+"건");
+    dr.perio.except.slice(0,3).forEach(function(c){
+      var bits=[];
+      var dx=dentalDxText(c.codes);
+      if(dx) bits.push(dx);
+      if(c.except.length) bits.push(c.except.slice(0,3).join(", "));
+      L.push("  · "+c.date+(bits.length?" / "+bits.join(" / "):""));
+    });
+  }
+  L.push("※ 치주염 치료 5년 이내라도 스케일링·치근활택술·소파술을 시행한 경우에는 가입 가능");
+  L.push("");
+
+  /* 치과 진료 내역 */
+  L.push("■ 치과 진료 내역 (5년, "+dr.visits.length+"건)");
+  if(!dr.visits.length) L.push("· 없음");
+  dr.visits.forEach(function(v){
+    var bits=[];
+    var dx=dentalDxText(v.dx);
+    if(dx) bits.push(dx);
+    var its=dentalFocusItems(v.items);
+    if(its.length) bits.push(its.slice(0,3).join(", "));
+    L.push("· "+v.date+(v.dept?" ("+v.dept+")":"")+(bits.length?" — "+bits.join(" / "):""));
+  });
+  L.push("");
+  L.push("※ 본 분석기는 심평원 PDF 기준 1차 스크리닝 참고용입니다. 틀니 착용 여부·치료 완치 여부는 청약서와 치과 진료기록으로 확인하세요.");
+  return L.join("\n");
+}
 /*__CORE_END__*/
 
 (function(){
@@ -2029,6 +2502,8 @@ function buildSummary(A,M,R,opt){
     rows:[], A:null, R:null, rep:null, auto:null,
     fileName:"", busy:false, strict:true,
     autoHide:false, view:null, autoStat:{rows:0, sebu:0, rx:0, dateN:0},
+    mode:"gen", tab:"sum", dentalHide:false, dental:null,
+    dentalStat:{rows:0, sebu:0, rx:0, dateN:0},
     group:"all", sortDesc:true, shown:30,
     M:{surgery:"unknown", surgeryDate:"", recheck:"unknown", med30:"unknown", med:"unknown",
        suspect:"unknown", cancer:"unknown", major:"unknown", treat7:"unknown"}
@@ -2092,10 +2567,14 @@ function buildSummary(A,M,R,opt){
     ["basic","sebu","rx"].forEach(function(t){
       var d=state.docs[t];
       if(!d) missing.push(SRC_LABEL[t]);
-      var autoN=0;
-      if(d) for(var ai=0; ai<d.rows.length; ai++){ if(d.rows[ai].isAuto) autoN++; }
+      var autoN=0, dentN=0;
+      if(d) for(var ai=0; ai<d.rows.length; ai++){
+        if(d.rows[ai].isAuto) autoN++;
+        if(d.rows[ai].isDental) dentN++;
+      }
       html+="<div class='docr'><span class='dk'>"+SRC_LABEL[t]+"</span><span class='dv'>"+
-        (d ? d.rows.length.toLocaleString()+"건 · "+d.pages+"쪽"+(autoN?" · 🚗 자보 "+autoN+"건":"") : "없음")+"</span></div>";
+        (d ? d.rows.length.toLocaleString()+"건 · "+d.pages+"쪽"
+             +(autoN?" · 🚗 자보 "+autoN+"건":"")+(dentN?" · 🦷 치과 "+dentN+"건":"") : "없음")+"</span></div>";
     });
     if(missing.length) html+="<p class='addnote'>"+missing.join(" · ")+
       " 는 아직 없어요. <b>+ PDF 더 추가하기</b>로 이어서 넣으면 한 번에 계산됩니다.</p>";
@@ -2239,8 +2718,11 @@ function buildSummary(A,M,R,opt){
   function refresh(){
     var bd=parseDate($("baseDate").value)||new Date();
     linkAuto(state.docs);
+    linkDental(state.docs);
     state.autoStat=autoStats(state.docs);
-    var vd=state.view=viewDocs(state.docs, state.autoHide);   /* 스위치 ON 이면 자보 행 제외 */
+    state.dentalStat=dentalStats(state.docs);
+    renderDocs();                       /* 문서 줄의 🚗·🦷 건수도 같이 갱신 */
+    var vd=state.view=viewDocs(state.docs, state.autoHide, state.dentalHide);   /* 스위치 ON 이면 그 행 제외 */
     var basic=vd.basic;
     var rows=[];
     if(basic){
@@ -2263,6 +2745,7 @@ function buildSummary(A,M,R,opt){
     state.rows=rows;
     state.A=analyze(rows, bd);
     state.rep=buildReport(vd, state.A, bd);
+    state.dental=dentalReport(viewDocs(state.docs, state.autoHide, false), bd);
     state.auto=autoFlags(state.rep);
     if(state.M.surgery==="unknown" && state.auto.surgery) state.M.surgeryDate=state.M.surgeryDate||state.auto.surgeryDate;
     state.R=judge(state.A, state.M, state.strict, state.auto);
@@ -2272,6 +2755,7 @@ function buildSummary(A,M,R,opt){
   function recompute(){
     if(!state.A) return;
     state.rep=buildReport(state.view||state.docs, state.A, state.A.base);
+    state.dental=dentalReport(viewDocs(state.docs, state.autoHide, false), state.A.base);
     state.auto=autoFlags(state.rep);
     state.R=judge(state.A, state.M, state.strict, state.auto);
     renderAll();
@@ -2281,6 +2765,9 @@ function buildSummary(A,M,R,opt){
     $("resultWrap").hidden=false;
     renderVerdict();
     renderAutoBar();
+    renderDentBar();
+    renderMode();
+    renderDental();
     renderSummary();
     renderGrades();
     renderQuestions();
@@ -2293,15 +2780,38 @@ function buildSummary(A,M,R,opt){
 
   /* ---------- 탭 ---------- */
   function setTab(p){
-    document.querySelectorAll(".seg2 button").forEach(function(b){
+    state.tab=p;
+    document.querySelectorAll("#tabSeg button").forEach(function(b){
       b.setAttribute("aria-pressed", String(b.getAttribute("data-p")===p));
     });
+    if(state.mode==="dental") return;          /* 치아보험 화면에서는 2탭을 쓰지 않는다 */
     $("paneSum").hidden=(p!=="sum");
     $("paneDetail").hidden=(p!=="detail");
   }
-  document.querySelectorAll(".seg2 button").forEach(function(b){
+  document.querySelectorAll("#tabSeg button").forEach(function(b){
     b.addEventListener("click",function(){
       setTab(b.getAttribute("data-p"));
+      var top=$("resultWrap").getBoundingClientRect().top + window.scrollY - 8;
+      window.scrollTo({top:Math.max(0,top), behavior:"smooth"});
+    });
+  });
+
+  /* ---------- 보험 종류 (일반·간편 / 치아보험) ---------- */
+  function setMode(m){
+    state.mode=(m==="dental")?"dental":"gen";
+    document.querySelectorAll("#modeSeg button").forEach(function(b){
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-m")===state.mode));
+    });
+    var den=(state.mode==="dental");
+    $("paneDental").hidden=!den;
+    $("tabSeg").hidden=den;
+    $("paneSum").hidden=den || state.tab!=="sum";
+    $("paneDetail").hidden=den || state.tab!=="detail";
+    if(state.A) renderDentBar();
+  }
+  document.querySelectorAll("#modeSeg button").forEach(function(b){
+    b.addEventListener("click",function(){
+      setMode(b.getAttribute("data-m"));
       var top=$("resultWrap").getBoundingClientRect().top + window.scrollY - 8;
       window.scrollTo({top:Math.max(0,top), behavior:"smooth"});
     });
@@ -2363,6 +2873,156 @@ function buildSummary(A,M,R,opt){
     this.setAttribute("aria-checked", String(state.strict));
     recompute();
   });
+
+
+  /* ---------- 치과 빼고 보기 · 치아보험 화면 ---------- */
+  function renderMode(){
+    var b=$("dentBadge");
+    if(!b) return;
+    var n=(state.dentalStat||{}).rows||0;
+    if(n>0){ b.hidden=false; b.textContent=String(n); }
+    else { b.hidden=true; b.textContent=""; }
+  }
+  function renderDentBar(){
+    var bar=$("dentBar"), sw=$("dentSw"), note=$("dentNote");
+    if(!bar) return;
+    if(!state.A){ bar.hidden=true; return; }
+    bar.hidden=(state.mode!=="gen");
+    var n=(state.dentalStat||{}).rows||0;
+    sw.setAttribute("aria-checked", String(!!state.dentalHide));
+    if(!n){
+      bar.classList.add("quiet");
+      sw.disabled=true;
+      note.innerHTML="이 PDF에는 치과 진료 내역이 없습니다.";
+      return;
+    }
+    bar.classList.remove("quiet");
+    sw.disabled=false;
+    if(state.dentalHide){
+      note.innerHTML="치과 진료 <b>"+n+"건</b>을 빼고 계산했어요. 아래 건수·판정에 반영됩니다."
+        +"<span class=\"daut\" id=\"dentCaut\">"+DENTAL_CAUT+"</span>";
+    }else{
+      note.innerHTML="치과 진료 <b>"+n+"건</b> — 🦷 딱지를 달아 함께 보여주고 있어요.";
+    }
+  }
+  $("dentSw").addEventListener("click",function(){
+    if(this.disabled) return;
+    state.dentalHide=!state.dentalHide;
+    if(state.A) refresh(); else renderDentBar();
+  });
+
+  function dqLi(date, dept, lines, extra){
+    var h="<li><span class='dd'>"+esc(date)+"</span>";
+    if(dept) h+=" · "+esc(dept);
+    var body=(lines||[]).filter(Boolean).join(" / ");
+    if(body) h+="<span class='di'>"+esc(body)+"</span>";
+    if(extra) h+=extra;
+    return h+"</li>";
+  }
+  function renderDental(){
+    var d=state.dental;
+    if(!d) return;
+
+    /* ① 틀니 */
+    var t1="";
+    if(d.denture.list.length){
+      t1="<ul class='dqlist'>"+d.denture.list.slice(0,4).map(function(x){
+        return dqLi(x.date,null,[x.name+(x.code?"("+kcdDisp(x.code)+")":"")], "<span class='di'>"+esc(x.src)+"</span>");
+      }).join("")+"</ul>"+(d.denture.list.length>4?"<p class='dempty'>외 "+(d.denture.list.length-4)+"건</p>":"");
+    }else if(d.denture.pdfWord){
+      t1="<p class='dqe'>PDF 문구에 <b>틀니·의치</b> 표현이 있습니다. 날짜와 현재 착용 여부를 확인해 주세요.</p>";
+    }
+    var h1="<section class='card dq ask'>"+
+      "<div class='dqtop'><span class='dqn'>①</span><span class='dqt'>현재 틀니를 하고 계십니까?</span></div>"+
+      "<div><span class='dqst ask'>청약서 확인</span><span class='dqans'><span>예</span><span>아니오</span></span></div>"+
+      "<p class='dqe'>심평원 PDF로는 <b>현재 착용 여부</b>를 알 수 없어 청약서에서 직접 확인하는 항목입니다.</p>"+
+      t1+"</section>";
+
+    /* ② 충치 1년 */
+    var c=d.caries;
+    var cHit=(c.answer==="yes");
+    var h2a=cHit
+      ? "<span class='dqst yes'>예 · 해당</span><span class='dqans'><span class='on'>예</span><span>아니오</span></span>"
+      : "<span class='dqst no'>아니오</span><span class='dqans'><span>예</span><span class='on'>아니오</span></span>";
+    var h2b=cHit
+      ? "1년 이내(<b>"+esc(d.from1)+"</b> ~ "+esc(d.baseStr)+") 충치 진단·충전·보철 기록이 있습니다."
+      : "1년 이내(<b>"+esc(d.from1)+"</b> ~ "+esc(d.baseStr)+") 충치·충전·보철 기록이 없습니다.";
+    var h2c=c.list.length
+      ? "<ul class='dqlist'>"+c.list.map(function(x){
+          var lines=[];
+          var dx=dentalDxText(x.dx); if(dx) lines.push(dx);
+          if(x.items.length) lines.push(x.items.slice(0,3).join(", "));
+          return dqLi(x.date, x.dept, lines, null);
+        }).join("")+"</ul>"
+      : "";
+    var h2="<section class='card dq "+(cHit?"yes":"no")+"'>"+
+      "<div class='dqtop'><span class='dqn'>②</span><span class='dqt long'>최근 1년 이내 충치(치아우식증)로 진찰·검사(건강검진 포함)를 통해 치료(충전치료·보철치료)·투약을 받은 사실이 있거나, 치료가 필요하다는 진단을 받은 적이 있습니까?</span></div>"+
+      "<div>"+h2a+"</div>"+
+      "<p class='dqe'>"+h2b+"</p>"+h2c+
+      "<p class='dqex'>💡 충치 치료한 지 1년 이내라도 치료 종료 후 완치만 되면 즉시 가입 가능!</p></section>";
+
+    /* ③ 치주 5년 */
+    var p=d.perio;
+    var h3a;
+    if(p.answer==="yes") h3a="<span class='dqst yes'>예 · 해당</span><span class='dqans'><span class='on'>예</span><span>아니오</span></span>";
+    else if(p.answer==="check") h3a="<span class='dqst check'>확인 필요</span><span class='dqans'><span>예</span><span>아니오</span></span>";
+    else h3a="<span class='dqst no'>아니오</span><span class='dqans'><span>예</span><span class='on'>아니오</span></span>";
+    var h3b="";
+    if(p.yes.length){
+      h3b="<ul class='dqlist'>"+p.yes.map(function(x){
+        var lines=[];
+        var dx=dentalDxText(x.codes); if(dx) lines.push(dx);
+        var ev=x.surg.concat(x.loss);
+        if(ev.length) lines.push(ev.slice(0,3).join(", "));
+        return dqLi(x.date, x.dept, lines, null);
+      }).join("")+"</ul>";
+    }
+    if(p.check.length){
+      h3b+="<p class='dqsub'>확인 필요 — 치주질환 상병이 없거나 세부진료내역이 없는 건</p>"+
+        "<ul class='dqlist'>"+p.check.map(function(x){
+        var lines=[];
+        var dx=dentalDxText(x.codes); if(dx) lines.push(dx);
+        var ev=x.surg.concat(x.loss);
+        if(ev.length) lines.push(ev.slice(0,3).join(", "));
+        lines.push(x.codes.length
+          ? "세부진료내역 없음 — 스케일링·소파술인지 수술·발치인지 구분 필요"
+          : "치주질환 상병 없음 — 발치·수술 원인 확인 필요");
+        return dqLi(x.date, x.dept, lines, null);
+      }).join("")+"</ul>";
+    }
+    var h3c="";
+    if(p.except.length){
+      h3c="<div class='dqex gray'><b>고지 대상 아님(참고)</b> — 스케일링·치근활택술·소파술만 시행한 기록 "+
+        p.except.length+"건<br>"+p.except.slice(0,3).map(function(x){
+          var dx=dentalDxText(x.codes);
+          return esc(x.date)+(dx?" "+esc(dx):"")+(x.except.length?" — "+esc(x.except.slice(0,2).join(", ")):"");
+        }).join("<br>")+"</div>";
+    }
+    var h3="<section class='card dq "+(p.answer==="yes"?"yes":(p.answer==="check"?"check":"no"))+"'>"+
+      "<div class='dqtop'><span class='dqn'>③</span><span class='dqt long'>최근 5년 이내 치주질환(잇몸병, 풍치)으로 자연치를 1개 이상 상실하였거나 치주수술(잇몸수술)을 받았거나, 치주수술이 필요하다는 진단을 받은 적이 있습니까?</span></div>"+
+      "<div>"+h3a+"</div>"+
+      "<p class='dqe'>5년 이내(<b>"+esc(d.from5)+"</b> ~ "+esc(d.baseStr)+") 치과 기록에서 본 결과입니다.</p>"+
+      h3b+h3c+
+      "<p class='dqex gray'>※ 치주염 치료 5년 이내라도 <b>스케일링·치근활택술·소파술</b>을 시행한 경우에는 가입 가능</p></section>";
+
+    $("dentalCards").innerHTML=h1+h2+h3;
+
+    /* 치과 진료 내역 */
+    var vs=d.visits||[];
+    $("dentVisitN").textContent="5년 · "+vs.length+"건";
+    $("dentalList").innerHTML=vs.length
+      ? vs.map(function(v){
+          var nm=[];
+          var dx=dentalDxText(v.dx); if(dx) nm.push(dx);
+          var its=dentalFocusItems(v.items);
+          var chips=its.slice(0,4).map(function(t){ return "<span class='dchip'>"+esc(cut(t,22))+"</span>"; }).join("")
+                   +(its.length>4?"<span class='dchip'>외 "+(its.length-4)+"</span>":"");
+          return "<div class='dvrow'><span class='dvd'>"+esc(v.date.slice(2))+"</span><span class='dvn'>"+
+            esc(nm.join(", ")||"치과 진료")+
+            "<span class='dvh'>"+esc(v.hosp||"")+(v.dept?" · "+esc(v.dept):"")+"</span>"+chips+"</span></div>";
+        }).join("")
+      : "<p class='dempty'>5년 이내 치과 진료 기록이 없습니다.</p>";
+  }
 
   /* ---------- 고지할 항목 ---------- */
   function fmtRange(a,b){
@@ -2470,8 +3130,10 @@ function buildSummary(A,M,R,opt){
     }
     var autoB=it.isAuto
       ? "<span class='autob'>🚗 자동차보험"+(it.autoMixed?" 일부":"")+"</span>" : "";
-    return "<li class='irow"+(it.isAuto?" auto":"")+"'>"+
-      "<div class='itop'><span class='idate'>"+esc(date)+"</span>"+(tag?"<span class='itag'>"+esc(tag)+"</span>":"")+autoB+"</div>"+
+    var dentB=it.isDental
+      ? "<span class='dentb'>🦷 치과"+(it.dentalMixed?" 일부":"")+"</span>" : "";
+    return "<li class='irow"+(it.isAuto?" auto":"")+(it.isDental?" dental":"")+"'>"+
+      "<div class='itop'><span class='idate'>"+esc(date)+"</span>"+(tag?"<span class='itag'>"+esc(tag)+"</span>":"")+autoB+dentB+"</div>"+
       "<div class='iname'>"+esc(name)+(code?" <span class='icode'>"+esc(code)+"</span>":"")+"</div>"+
       (meta.length?"<div class='imeta'>"+esc(meta.join(" · "))+"</div>":"")+
       "</li>";
@@ -2628,7 +3290,7 @@ function buildSummary(A,M,R,opt){
         var hd=splitHospDept(r.hospital,r.dept);
         out.push({src:"basic", seq:r.seq, date:r.date, hosp:hd.hosp, dept:hd.dept, inout:r.inout,
           code:r.code, name:dxNameClean(r.dx), days:r.days, amount:r.total, cat:"",
-          kind:"", isAuto:!!r.isAuto, group:(r.inout==="입원"?"adm":"out")});
+          kind:"", isAuto:!!r.isAuto, isDental:!!r.isDental, group:(r.inout==="입원"?"adm":"out")});
       });
     }
     if(vd.sebu){
@@ -2636,14 +3298,14 @@ function buildSummary(A,M,R,opt){
         var cls=classifyItem(r.item, r.cat), kind=cls?cls.kind:"";
         out.push({src:"sebu", seq:r.seq, date:r.date, hosp:r.hospital, dept:"", inout:"",
           code:"", name:r.item, days:Number(r.d3)||0, amount:0, cat:r.cat||"",
-          kind:kind, isAuto:!!r.isAuto, group:(kind==="surgery"?"surg":"seb")});
+          kind:kind, isAuto:!!r.isAuto, isDental:!!r.isDental, group:(kind==="surgery"?"surg":"seb")});
       });
     }
     if(vd.rx){
       vd.rx.rows.forEach(function(r){
         out.push({src:"rx", seq:r.seq, date:r.date, hosp:r.hospital, dept:"", inout:(r.kind||""),
           code:"", name:r.drug, days:Number(r.d3)||0, amount:0, cat:(r.ingr||""),
-          kind:"", isAuto:!!r.isAuto, group:"rx"});
+          kind:"", isAuto:!!r.isAuto, isDental:!!r.isDental, group:"rx"});
       });
     }
     return out;
@@ -2666,10 +3328,11 @@ function buildSummary(A,M,R,opt){
     $("tlist").innerHTML=shown.length
       ? shown.map(function(r){
           var src=(r.src==="basic"?"기본":(r.src==="sebu"?"세부":"처방"));
-          return "<div class='li"+(r.isAuto?" auto":"")+"'><div class='li1'>"+
+          return "<div class='li"+(r.isAuto?" auto":"")+(r.isDental?" dental":"")+"'><div class='li1'>"+
             "<span class='lid'>"+esc(r.date.slice(2))+"</span>"+
             "<span class='lisrc'>"+src+"</span>"+
             (r.isAuto?"<span class='mauto'>🚗</span>":"")+
+            (r.isDental?"<span class='dmark'>🦷</span>":"")+
             "<span class='lih'>"+esc(r.hosp||"")+"</span></div>"+
             "<div class='li2'>"+esc(r.name||"—")+
             (r.code?" <span class='icode'>"+esc(kcdDisp(r.code))+"</span>":"")+
@@ -2708,7 +3371,7 @@ function buildSummary(A,M,R,opt){
       return "<h3 class='sh3'>"+t+"<span class='n'>"+arr.length+"</span></h3><div class='mini'>"+
         show.map(function(h){
           return "<div class='mrow'><span class='md'>"+esc(h.date.slice(2))+"</span>"+
-            "<span class='mn'>"+(h.isAuto?"<span class='mauto'>🚗</span>":"")+esc(h.item)+"</span></div>";
+            "<span class='mn'>"+(h.isAuto?"<span class='mauto'>🚗</span>":"")+(h.isDental?"<span class='dmark'>🦷</span>":"")+esc(h.item)+"</span></div>";
         }).join("")+(arr.length>LIM?"<p class='mmore'>외 "+(arr.length-LIM)+"건</p>":"")+"</div>";
     }
     var h=grp("수술",surg)+grp("검사",exam)+grp("마취·치과·처치",etc);
@@ -2729,7 +3392,7 @@ function buildSummary(A,M,R,opt){
       return "<h3 class='sh3'>"+t+"<span class='n'>"+arr.length+"종</span></h3><div class='mini'>"+
         show.map(function(g){
           return "<div class='mrow'><span class='md'>"+esc(g.first.slice(2))+"</span>"+
-            "<span class='mn'>"+(g.autoRows&&g.rowsN&&g.autoRows>=g.rowsN?"<span class='mauto'>🚗</span>":"")+esc(drugShort(g.label))+
+            "<span class='mn'>"+(g.autoRows&&g.rowsN&&g.autoRows>=g.rowsN?"<span class='mauto'>🚗</span>":"")+((g.dentRows&&g.rowsN&&g.dentRows>=g.rowsN)?"<span class='dmark'>🦷</span>":"")+esc(drugShort(g.label))+
             "<span class='lin'>"+((g.drug30Basis==="cum"&&(g.cumDays||0)>=30)
               ?("동일 약물 누적 "+g.cumDays+"일"+(g.cumParts&&g.cumParts.length>1?" ("+cumPartsText(g.cumParts)+")":""))
               :("총 "+g.days+"일"+(g.max>=30?" · 단일 "+g.max+"일":((g.runMax>=30)?" · 연속 "+g.runMax+"일":""))))+"</span></span></div>";
@@ -2796,10 +3459,18 @@ function buildSummary(A,M,R,opt){
     if(!state.A) return "";
     return buildReportText(state.rep, state.A, state.M, state.R,
       {docs:state.view||state.docs, maskHospital:false, strict:state.strict,
-       autoHide:state.autoHide, autoN:(state.autoStat||{}).rows||0});
+       autoHide:state.autoHide, autoN:(state.autoStat||{}).rows||0,
+       dentalHide:state.dentalHide, dentalN:(state.dentalStat||{}).rows||0});
+  }
+  function copyDentalText(){
+    if(!state.dental) return "";
+    return buildDentalText(state.dental, state.docs);
   }
   function doCopy(msg){
-    var txt=copyText(); if(!txt) return;
+    doCopyText(copyText(), msg);
+  }
+  function doCopyText(txt,msg){
+    if(!txt) return;
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(txt).then(function(){ toast(msg); },
         function(){ fallbackCopy(txt,msg); });
@@ -2814,6 +3485,11 @@ function buildSummary(A,M,R,opt){
     document.body.removeChild(ta);
   }
   $("btnCopyReport").addEventListener("click",function(){ doCopy("청약서용 문구를 복사했습니다"); });
+  $("btnCopyDental").addEventListener("click",function(){
+    var t=copyDentalText();
+    if(!t){ toast("치과 자료가 없습니다"); return; }
+    doCopyText(t, "치아 고지 문구를 복사했습니다");
+  });
 
   $("btnCsv").addEventListener("click",function(){
     if(!state.A) return;
@@ -2840,11 +3516,14 @@ function buildSummary(A,M,R,opt){
     state.rows=[]; state.A=null; state.R=null; state.rep=null; state.auto=null;
     state.fileName=""; state.shown=30; state.group="all"; state.sortDesc=true; state.strict=true;
     state.autoHide=false; state.view=null; state.autoStat={rows:0,sebu:0,rx:0,dateN:0};
+    state.dentalHide=false; state.dental=null; state.dentalStat={rows:0,sebu:0,rx:0,dateN:0};
     state.M={surgery:"unknown",surgeryDate:"",recheck:"unknown",med30:"unknown",med:"unknown",
              suspect:"unknown",cancer:"unknown",major:"unknown",treat7:"unknown"};
     $("strictSw").setAttribute("aria-checked","true");
     $("autoSw").setAttribute("aria-checked","false");
-    $("autoBar").hidden=true;
+    $("dentSw").setAttribute("aria-checked","false");
+    $("autoBar").hidden=true; $("dentBar").hidden=true;
+    setMode("gen");
     $("status").hidden=true; $("progress").hidden=true;
     $("resultWrap").hidden=true; $("docList").innerHTML="";
     $("loadedCard").hidden=true; $("uploadCard").hidden=false;
@@ -2865,13 +3544,15 @@ function buildSummary(A,M,R,opt){
   })();
 
   /* 테스트용 노출 */
-  window.PDFA={state:state, refresh:refresh, recompute:recompute, setTab:setTab,
-    copyText:copyText, allRows:function(){ return allRows(); },
-    autoStats:autoStats, viewDocs:viewDocs, linkAuto:linkAuto,
+  window.PDFA={state:state, refresh:refresh, recompute:recompute, setTab:setTab, setMode:setMode,
+    copyText:copyText, copyDentalText:copyDentalText, allRows:function(){ return allRows(); },
+    autoStats:autoStats, viewDocs:viewDocs, linkAuto:linkAuto, linkDental:linkDental,
+    dentalStats:dentalStats, dentalReport:dentalReport, dentalVisits:dentalVisits,
+    buildDentalText:buildDentalText, isDentalBasicRow:isDentalBasicRow, isDentalItem:isDentalItem,
     setAutoHide:function(v){ state.autoHide=!!v; if(state.A) refresh(); },
+    setDentalHide:function(v){ state.dentalHide=!!v; if(state.A) refresh(); },
     parsePage:parsePage, parseTablePage:parseTablePage, analyze:analyze, judge:judge,
     buildReport:buildReport, buildReportText:buildReportText, autoFlags:autoFlags};
-})();
 
 /* 워터마크: 화면 크기에 맞춰 고정 레이어를 대각선으로 채운다 (캡처 대비) */
 (function(){
@@ -2890,6 +3571,8 @@ function buildSummary(A,M,R,opt){
   var t;
   window.addEventListener('resize', function(){ clearTimeout(t); t=setTimeout(build,250); });
 })();
+})();
+
 
 </script>
 

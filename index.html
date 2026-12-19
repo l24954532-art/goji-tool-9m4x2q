@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 고지분석기 v1.3.1 (2026-12-19) — 입력 자료 줄 항상 표시 · 확인할 기록 톤 순화 · 인쇄 표 위 참고용 안내 · 5년 경계 기준 안내 추가 · v1.3.0 기능 유지 · 소유자 워터마크 유지 -->
+<!-- 고지분석기 v1.3.2 (2026-12-19) — 복사 문구 처방약 영문 성분명 괄호 제거 · 인쇄 요약에 3개월 이내 진료 포함(확인 항목 건수 일치) · 인쇄 표 기간 열 제거(열 너비 재배분) · 복사 문구 병원명 미포함 유지 · v1.3.1 기능 유지 · 소유자 워터마크 유지 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -498,7 +498,7 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
     </div>
     <h1>고지항목 정리</h1>
     <p class="sub">심평원 자료에서 청약 전 확인이 필요한 항목을 정리합니다 (참고용)</p>
-    <p class="verline">v1.3.1 · 적용 기준: 3개월·1년·2년·5년 기간별 정리 · 심평원 PDF(기본진료·세부진료·처방조제)에 없는 내용은 반영되지 않습니다</p>
+    <p class="verline">v1.3.2 · 적용 기준: 3개월·1년·2년·5년 기간별 정리 · 심평원 PDF(기본진료·세부진료·처방조제)에 없는 내용은 반영되지 않습니다</p>
   </header>
 
   <!-- ══ 업로드 ══ -->
@@ -2185,6 +2185,33 @@ function buildReportText(rep, A, M, R, opt){
   return hdr+"\n\n"+blocks.join("\n\n");
 }
 
+/* v1.3.2: 약물명에서 영문 알파벳이 든 괄호(영문 성분명)만 제거한다.
+   예) 가상정정(fakexidine) → 가상정정
+       모사피트정5밀리그램(모사프리드시트르산염수화물)(mosapride citrate hydrate (as mosapride))
+         → 모사피트정5밀리그램(모사프리드시트르산염수화물)
+   한글 성분·약명 괄호(예: (모사프리드시트르산염수화물))는 그대로 둔다. */
+function stripEngParen(s){
+  var str=String(s==null?"":s), out="", i=0;
+  while(i<str.length){
+    if(str.charAt(i)==="("){
+      var depth=1, j=i+1;
+      while(j<str.length && depth>0){
+        var ch=str.charAt(j);
+        if(ch==="(") depth++;
+        else if(ch===")") depth--;
+        j++;
+      }
+      if(depth===0){
+        var inner=stripEngParen(str.slice(i+1, j-1));
+        if(/[A-Za-z]/.test(inner)){ i=j; continue; }     /* 영문 알파벳이 남는 괄호는 통째로 뺀다 */
+        out+="("+inner+")"; i=j; continue;
+      }
+    }
+    out+=str.charAt(i); i++;
+  }
+  return out;
+}
+
 function itemLine(it, maskH){
   /* 날짜는 앞날짜~뒷날짜 순서로 적는다 */
   var head=(it.dateFrom&&it.dateFrom!==it.date)?(it.dateFrom+"~"+it.date):
@@ -2201,6 +2228,8 @@ function itemLine(it, maskH){
     var doseTxt=cumTxt?((d.n>1?d.n+"회 · ":"")+cumTxt):("총 "+d.days+"일"+(d.n>1?" · "+d.n+"회":""));
     name=d.multi?(" — "+d.label+" / "+d.n+"종 · "+(d.max>=30?("단일 최대 "+d.max+"일"):((d.runMax>=30)?("연속 "+d.runMax+"일"):cumTxt)))
                 :(" — "+d.label+(d.ingr?"("+d.ingr+")":"")+" / "+doseTxt+(d.max>=30?(" · 단일 최대 "+d.max+"일"):((d.runMax>=30)?(" · 연속 "+d.runMax+"일"):"")));
+    /* v1.3.2: 복사 문구 약물명에서 영문 성분명 괄호만 제거(한글 성분 괄호·투약일수 표기는 유지) */
+    name=stripEngParen(name);
   }else{
     var parts=[];
     if(it.dx&&it.dx.length) parts.push(it.dx.join(", "));
@@ -2418,7 +2447,7 @@ function buildDentalText(dr, docs){
       var dx=dentalDxText(c.dx);
       if(dx) bits.push(dx);
       if(c.items.length) bits.push(c.items.slice(0,4).join(", "));
-      if(c.drugs.length) bits.push("처방 "+c.drugs.map(function(d){ return drugShort(d.drug); }).join(", "));
+      if(c.drugs.length) bits.push("처방 "+c.drugs.map(function(d){ return drugShort(stripEngParen(drugLabel(d))); }).join(", "));
       L.push("  · "+c.date+(bits.length?" / "+bits.join(" / "):""));
     });
   }else{
@@ -3360,33 +3389,48 @@ function buildDentalText(dr, docs){
   /* ── 요약 PDF 인쇄/저장 ── */
   function buildPrintSheet(){
     var rep=state.rep; if(!rep) return;
-    var R=state.R||{}, items=(rep.items||[]).slice();
+    var R=state.R||{}, items=(rep.items||[]).slice(), soft=(rep.soft||[]).slice();
+    var total=items.length+soft.length;
     var miss=missingDocs(state.docs);
     var h="<div class='ps-head'>"+
       "<p class='ps-eyebrow'>중겸 이다영 설계사 · 보험번역소</p>"+
       "<h1>고지항목 요약</h1>"+
-      "<p class='ps-meta'>기준일 (청약 예정일) <b>"+esc(rep.baseStr)+"</b> · 참고용 · 확인 항목 <b>"+rep.items.length+"건</b></p>"+
+      "<p class='ps-meta'>기준일 (청약 예정일) <b>"+esc(rep.baseStr)+"</b> · 참고용 · 확인 항목 <b>"+total+"건</b>"+
+        (soft.length?" (3개월 이내 진료 "+soft.length+"건 포함)":"")+"</p>"+
       (miss.length?"<p class='ps-warn'>⚠️ 미입력 자료: "+esc(miss.join(" · "))+" (입력한 자료 기준 정리)</p>":"")+
       "</div>";
     h+="<p class='ps-note'>"+PRINT_NOTE+"</p>";
     if(rep.crossed && rep.crossed.length) h+="<p class='ps-bound'>"+esc(BOUND_NOTE)+"</p>";
-    if(!items.length){
+    if(!total){
       h+="<p class='ps-empty'>입력한 자료에서 확인된 항목이 없습니다.</p>";
     }else{
       h+="<table class='ps-tbl'>"+
-         "<colgroup><col style='width:14%'><col style='width:12%'><col style='width:11%'>"+
+         "<colgroup><col style='width:15%'><col style='width:13%'>"+
          "<col><col style='width:14%'></colgroup>"+
-         "<thead><tr><th>날짜</th><th>구분</th><th>기간</th><th>진단·약물명</th><th class='n'>일수/비고</th></tr></thead><tbody>";
+         "<thead><tr><th>날짜</th><th>구분</th><th>진단·약물명</th><th class='n'>일수/비고</th></tr></thead><tbody>";
       BANDS.forEach(function(bd){
-        var arr=items.filter(function(it){ return bandKeyOf(it.date)===bd.key; }).sort(byDateNewest);
+        var arr=[];
+        items.forEach(function(it){ if(bandKeyOf(it.date)===bd.key) arr.push({t:"it", date:it.date||"", it:it}); });
+        /* v1.3.2: 복사 문구에만 있던 '3개월 이내 확인할 기록 — 진료'를 인쇄 표에도 같은 범위로 넣는다 */
+        soft.forEach(function(sm){ if(bandKeyOf(sm.date)===bd.key) arr.push({t:"soft", date:sm.date||"", sm:sm}); });
         if(!arr.length) return;
-        h+="<tr class='ps-band'><td colspan='5'>"+bd.label+" · "+arr.length+"건</td></tr>";
-        arr.forEach(function(it){
+        arr.sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
+        h+="<tr class='ps-band'><td colspan='4'>"+bd.label+" · "+arr.length+"건</td></tr>";
+        arr.forEach(function(row){
+          if(row.t==="soft"){
+            var sm=row.sm, nm=(sm.names&&sm.names.length)?sm.names.join(", "):"진료";
+            h+="<tr class='ps-soft'>"+
+              "<td class='psno'>"+esc(sm.date||"—")+"</td>"+
+              "<td class='psg'>진료</td>"+
+              "<td>"+esc(nm)+(sm.hosp?" <span style='color:#6b7280'>("+esc(sm.hosp)+")</span>":"")+"</td>"+
+              "<td class='psn'>—</td></tr>";
+            return;
+          }
+          var it=row.it;
           var sec=gojiSection(it), c=itemCore(it, sec);
           h+="<tr>"+
             "<td class='psno'>"+esc(c.date||"—")+"</td>"+
             "<td class='psg'>"+(SEC_BADGE[sec]||["확인"])[0]+"</td>"+
-            "<td>"+bandLabelOf(it.date)+"</td>"+
             "<td>"+esc(c.name)+(it.hosp?" <span style='color:#6b7280'>("+esc(it.hosp)+")</span>":"")+"</td>"+
             "<td class='psn'>"+esc(tableNote(it, sec))+"</td></tr>";
         });
@@ -3776,7 +3820,7 @@ function buildDentalText(dr, docs){
     setAutoHide:function(v){ state.autoHide=!!v; if(state.A) refresh(); },
     setDentalHide:function(v){ state.dentalHide=!!v; if(state.A) refresh(); },
     parsePage:parsePage, parseTablePage:parseTablePage, analyze:analyze, judge:judge,
-    buildReport:buildReport, buildReportText:buildReportText, autoFlags:autoFlags};
+    buildReport:buildReport, buildReportText:buildReportText, autoFlags:autoFlags, stripEngParen:stripEngParen};
 
 /* 워터마크: 화면 크기에 맞춰 고정 레이어를 대각선으로 채운다 (캡처 대비) */
 (function(){

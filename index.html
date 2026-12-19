@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- 고지분석기 v1.2.1 (2026-12-16) — 청약서용 문구 복사 1안(고지 대상 + 확인 필요만, 0건 구역·판정·참고·면책·사유 꼬리표 제거) · v1.2.0 기능(보기 전환 3종·기간 띠·표 검색·요약 PDF 인쇄/저장) 그대로 · 소유자 워터마크 유지 -->
+<!-- 고지분석기 v1.3.0 (2026-12-19) — 마이너스 개편(등급·상품 안내 제거, 확인 필요 정리) · 면책·기준일(청약 예정일)·미입력 경고 추가 · v1.2.1 기능 유지 · 소유자 워터마크 유지 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1e3a5f">
-<meta name="description" content="심평원 기본진료·세부진료·처방조제 PDF 3종을 한 번에 올려 고지(알릴) 항목을 뽑아 주는 도구. PDF는 기기 밖으로 나가지 않고 브라우저 안에서만 처리됩니다.">
+<meta name="description" content="심평원 기본진료·세부진료·처방조제 PDF 3종을 한 번에 올려 청약 전 확인이 필요한 항목을 정리하는 참고용 도구. PDF는 한 번 열어둔 뒤에는 브라우저 안에서만 처리됩니다.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -92,7 +92,7 @@ body{
   color:var(--ink3); padding:11px 0; border-radius:11px; cursor:pointer; transition:background .15s,color .15s;}
 .seg2 button[aria-pressed="true"]{background:#fff; color:var(--navy); box-shadow:0 1px 3px rgba(16,24,40,.1);}
 
-/* ── 결론 배너 ── */
+/* ── 정리 요약 ── */
 .verdict{padding:26px 22px 22px;}
 .v-eyebrow{margin:0; font-size:12px; font-weight:800; letter-spacing:.06em; color:var(--ink3);}
 .v-grade{margin:8px 0 0; font-size:42px; line-height:1.05; font-weight:800; letter-spacing:-.045em; color:var(--navy);}
@@ -152,29 +152,12 @@ body{
 .copynote{margin:12px 0 0; text-align:center; font-size:12.5px; color:var(--ink3);}
 .copynote b{color:var(--ink2);}
 
-/* ── 상세: 판정 근거 ── */
-.vrow{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:4px 0 14px;}
-.vl{font-size:14.5px; font-weight:700; color:var(--ink2);}
-.vres{font-size:13.5px; font-weight:800; padding:5px 11px; border-radius:99px; white-space:nowrap;}
-.vres.ok{background:var(--tealbg); color:var(--teal);}
-.vres.no{background:#fdecec; color:#a12020;}
+/* ── 상세: 확인 필요 사항 ── */
 .rlist2{list-style:none; margin:0; padding:0;}
 .rlist2 li{font-size:13.5px; color:var(--ink2); padding:9px 0; border-top:1px solid var(--line); line-height:1.5;}
 .rlist2 li:first-child{border-top:0;}
 .rlist2 li span{display:inline-block; min-width:22px; font-weight:800; color:var(--navy);}
 .rlist2 li.none{color:var(--ink3);}
-.gradelist{margin-top:2px;}
-.grow{display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line);}
-.grow:first-child{border-top:0;}
-.grow .gk{font-size:14.5px; font-weight:800; color:var(--ink); min-width:58px;}
-.grow .gn{flex:1; font-size:12.5px; color:var(--ink3);}
-.grow .gs{font-size:12.5px; font-weight:800;}
-.grow .gs.ok{color:var(--teal);}
-.grow .gs.no{color:#c2c9d4;}
-.grow.rec .gk{color:var(--navy);}
-.grow.rec .gk::after{content:"추천"; font-size:10.5px; font-weight:800; color:#fff; background:var(--navy);
-  border-radius:5px; padding:2px 5px; margin-left:6px; vertical-align:2px;}
-.recline{margin:16px 0 0; font-size:13px; color:var(--ink2); font-weight:600;}
 
 /* ── 상세: 문항 ── */
 .qitem{padding:18px 0; border-top:1px solid var(--line);}
@@ -242,9 +225,9 @@ body{
 .wm{position:fixed; inset:0; z-index:9999; pointer-events:none; overflow:hidden;}
 .wm-grid{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-24deg);
   display:grid; justify-content:center; align-content:center; justify-items:center; align-items:center;}
-.wm-grid span{font-size:12px; font-weight:700; letter-spacing:-.01em; color:rgba(15,23,42,.035);
+.wm-grid span{font-size:12px; font-weight:700; letter-spacing:-.01em; color:rgba(15,23,42,.055);
   white-space:nowrap; user-select:none; -webkit-user-select:none;}
-@media print{.wm-grid span{color:rgba(15,23,42,.05);}}
+@media print{.wm-grid span{color:rgba(15,23,42,.07);}}
 
 /* ── 자동차보험 걸러 보기 ── */
 .autobar{padding:16px 20px 15px; border:1px solid #ffe1c4; background:#fffaf4;}
@@ -272,7 +255,7 @@ body{
 .mauto{font-size:10.5px; font-weight:800; color:#9a4d00; background:#fff1e0; border-radius:5px;
   padding:1.5px 5px; margin-right:5px; white-space:nowrap;}
 
-/* ── 보험 종류 전환 (일반·간편 / 치아보험) ── */
+/* ── 보험 종류 전환 (일반보험 / 치아보험) ── */
 .segmode{display:flex; gap:6px; background:#e8edf4; border-radius:14px; padding:4px; margin-bottom:8px;}
 .segmode button{flex:1; border:0; background:transparent; font-family:inherit; font-size:13.5px; font-weight:800;
   color:var(--ink3); padding:10px 4px; border-radius:11px; cursor:pointer; letter-spacing:-.03em;
@@ -452,6 +435,19 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
   font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.02em; padding:15px; cursor:pointer;}
 .printbtn:active{background:#f2f6fc;}
 
+/* ── v1.3.0: 결과 상단 · 정리 요약 · 확인 필요 사항 ── */
+.verline{margin:8px 0 0; font-size:12px; color:var(--ink3); line-height:1.5; word-break:keep-all;}
+.disc0{margin:16px 0 0; font-size:11.5px; color:var(--ink3); line-height:1.55; word-break:keep-all;}
+.rhead{padding:16px 18px;}
+.rh-meta{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0; font-size:13px; font-weight:700; color:var(--navy);}
+.rh-meta b{font-variant-numeric:tabular-nums;}
+.rh-ref{flex:none; font-size:11px; font-weight:800; color:var(--amber); background:var(--amberbg); border-radius:999px; padding:3px 8px;}
+.rh-warn{margin:10px 0 0; padding:10px 12px; border-radius:10px; background:#fff4e5; color:#8a4b00; font-size:12.5px; font-weight:700; line-height:1.5; word-break:keep-all;}
+.rh-disc{margin:10px 0 0; font-size:11.5px; color:var(--ink3); line-height:1.55; word-break:keep-all;}
+.v-grade.none{font-size:21px; letter-spacing:-.03em; color:var(--ink2); line-height:1.3;}
+.sh-note{margin:-6px 0 6px; font-size:12.5px; color:var(--ink3); line-height:1.55; word-break:keep-all;}
+.warnlist li.none{color:var(--ink3);}
+
 /* ── 인쇄 시트 (화면에서는 숨김) ── */
 #printSheet{display:none;}
 
@@ -479,6 +475,8 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
   .ps-tbl tr.ps-band td{background:#f7f9fc !important; color:#16325c; font-weight:800; font-size:8.5pt;
     -webkit-print-color-adjust:exact; print-color-adjust:exact;}
   .ps-tbl tr{break-inside:avoid; page-break-inside:avoid;}
+  .ps-warn{margin:8px 0 0; padding:6px 8px; border:1px solid #f0c98a; background:#fff7ec !important; color:#8a4b00; font-size:8.5pt; font-weight:700; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .ps-empty{margin:10px 0 0; padding:10px 12px; border:1px dashed #c8d4e4; font-size:9pt; color:#4b5563; font-weight:600;}
   .ps-disc{margin:12px 0 0; font-size:7.5pt; color:#6b7280; line-height:1.65;}
   .ps-foot{margin:10px 0 0; padding-top:6px; border-top:1px solid #d9e1ec;
     font-size:7.5pt; color:#98a2b3;}
@@ -496,7 +494,8 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
       <p class="fm-badge">중겸 이다영 설계사</p>
     </div>
     <h1>고지항목 정리</h1>
-    <p class="sub">PDF를 넣으면 보험사에 알릴 항목만 뽑아 드려요</p>
+    <p class="sub">심평원 자료에서 청약 전 확인이 필요한 항목을 정리합니다 (참고용)</p>
+    <p class="verline">v1.3.0 · 적용 기준: 3개월·1년·2년·5년 기간별 정리 · 심평원 PDF(기본진료·세부진료·처방조제)에 없는 내용은 반영되지 않습니다</p>
   </header>
 
   <!-- ══ 업로드 ══ -->
@@ -504,12 +503,13 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
     <label class="drop" id="drop" for="fileInput">
       <span class="ic">📄</span>
       <span class="t">PDF 고르기</span>
-      <span class="d">기본진료 · 세부진료 · 처방조제<br>길게 눌러 여러 개 선택하거나, 1개씩 이어서 추가해도 됩니다</span>
+      <span class="d">기본진료 · 세부진료 · 처방조제<br>여러 개 선택: 모바일은 길게 눌러 선택, PC는 Ctrl/Shift로 선택<br>1개씩 이어서 추가해도 됩니다</span>
     </label>
     <div class="field">
-      <label for="baseDate">기준일</label>
+      <label for="baseDate">기준일 (청약 예정일)</label>
       <input type="date" id="baseDate">
     </div>
+    <p class="disc0">본 정리 결과는 참고용이며, 실제 고지 대상 여부는 가입 상품의 청약서 질문과 원본 자료로 최종 확인해야 합니다. 심평원 자료에 없는 내용은 반영되지 않습니다.</p>
   </section>
 
   <!-- 파일 선택창은 카드 밖에 둡니다(로드 카드의 추가 버튼에서도 열어야 함) -->
@@ -532,7 +532,7 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
 
     <div class="segwrap">
       <div class="segmode" id="modeSeg" role="tablist" aria-label="보험 종류">
-        <button type="button" data-m="gen" aria-pressed="true" role="tab">🛡️ 일반 · 간편 보험</button>
+        <button type="button" data-m="gen" aria-pressed="true" role="tab">🛡️ 일반보험</button>
         <button type="button" data-m="dental" aria-pressed="false" role="tab">🦷 치아보험<span class="nb" id="dentBadge" hidden>0</span></button>
       </div>
       <div class="seg2" id="tabSeg" role="tablist" aria-label="화면 구분">
@@ -540,6 +540,13 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
         <button type="button" data-p="detail" aria-pressed="false" role="tab">상세 보기</button>
       </div>
     </div>
+
+    <!-- 결과 상단 (v1.3.0): 기준일 · 미입력 경고 · 면책 -->
+    <section class="card rhead" id="resultHead">
+      <p class="rh-meta"><span>기준일 (청약 예정일) <b id="rhBase">-</b></span><span class="rh-ref">참고용</span></p>
+      <p class="rh-warn" id="rhWarn" hidden></p>
+      <p class="rh-disc">본 정리 결과는 참고용이며, 실제 고지 대상 여부는 가입 상품의 청약서 질문과 원본 자료로 최종 확인해야 합니다. 심평원 자료에 없는 내용은 반영되지 않습니다.</p>
+    </section>
 
     <!-- ── 핵심 요약 ── -->
     <div id="paneSum">
@@ -562,15 +569,10 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
         <p class="abnote" id="dentNote">치과 진료 내역을 확인하고 있어요.</p>
       </section>
 
-      <section class="card verdict">
-        <p class="v-eyebrow">추천</p>
+      <section class="card verdict" id="summaryCard">
+        <p class="v-eyebrow">정리 요약 (참고용)</p>
         <h2 class="v-grade" id="vGrade">-</h2>
         <p class="v-note" id="vNote">-</p>
-        <div class="v-switch">
-          <span class="vs-label">3개월 확정진단·의심소견까지</span>
-          <button class="sw" type="button" id="strictSw" role="switch" aria-checked="true"
-                  aria-label="3개월 질병확정진단·의심소견까지 보기"></button>
-        </div>
         <p class="v-warn" id="vWarn" hidden></p>
       </section>
 
@@ -608,7 +610,7 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
 
         <button class="copybtn" type="button" id="btnCopyReport">청약서용 문구 복사</button>
         <button class="printbtn" type="button" id="btnPrint">🖨️ 요약 PDF 인쇄/저장</button>
-        <p class="copynote">판정 근거와 진료 내역은 위 <b>상세 보기</b> 탭에 있어요</p>
+        <p class="copynote">확인 필요 사항과 진료 내역은 위 <b>상세 보기</b> 탭에 있어요</p>
       </section>
 
     </div>
@@ -617,20 +619,13 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
     <div id="paneDetail" hidden>
 
       <section class="card">
-        <h2 class="sh">판정 근거</h2>
-        <div class="vrow">
-          <span class="vl">표준체 (일반심사)</span>
-          <span class="vres" id="stdRes">-</span>
-        </div>
-        <ul class="rlist2" id="stdReasons"></ul>
-        <h3 class="sh3">간편체 등급</h3>
-        <div class="gradelist" id="gradeList"></div>
-        <p class="recline" id="recLine"></p>
+        <h2 class="sh">확인 필요 사항</h2>
+        <p class="sh-note">입력한 자료에서 확인된 기록과 청약서에서 직접 확인할 내용을 모았습니다.</p>
         <ul class="warnlist" id="warnList"></ul>
       </section>
 
       <section class="card">
-        <h2 class="sh">문항별 판정 <small>확인 항목은 직접 눌러 주세요</small></h2>
+        <h2 class="sh">청약서 문항별 확인 <small>확인 항목은 직접 눌러 주세요</small></h2>
         <div id="qList"></div>
       </section>
 
@@ -667,7 +662,7 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
       </section>
 
       <section class="card">
-        <h2 class="sh">참고 <small>고지 대상 아님</small></h2>
+        <h2 class="sh">참고 <small>정리 항목 외 기록</small></h2>
         <div id="refList"></div>
       </section>
 
@@ -678,7 +673,7 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
         </div>
       </section>
 
-      <p class="disc">심평원 PDF 기준 1차 스크리닝 참고용입니다. 소견서·검사 결과지·청약서 원문을 함께 확인하세요. 실제 인수 여부는 보험사 심사 결과에 따릅니다.</p>
+      <p class="disc">본 정리 결과는 참고용이며, 실제 고지 대상 여부는 가입 상품의 청약서 질문과 원본 자료로 최종 확인해야 합니다. 심평원 자료에 없는 내용은 반영되지 않습니다. 소견서·검사 결과지·청약서 원문을 함께 확인하세요.</p>
 
     </div>
 
@@ -701,14 +696,14 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
         <p class="copynote">고객에게 그대로 읽어 주셔도 됩니다</p>
       </section>
 
-      <p class="disc">심평원 PDF 기준 1차 스크리닝 참고용입니다. 틀니 착용 여부·치료 완치 여부는 청약서와 치과 진료기록으로 확인하세요.</p>
+      <p class="disc">본 정리 결과는 참고용이며, 실제 고지 대상 여부는 가입 상품의 청약서 질문과 원본 자료로 최종 확인해야 합니다. 심평원 자료에 없는 내용은 반영되지 않습니다. 틀니 착용 여부·치료 완치 여부는 청약서와 치과 진료기록으로 확인하세요.</p>
 
     </div>
   </div>
 
   <footer class="ft">
     <p class="ft-own">중겸 이다영 설계사 · 무단으로 공유하시면 안됩니다.</p>
-    <p class="ft-note">보험번역소 · 파일은 기기 밖으로 나가지 않습니다 · 인터넷 없이도 동작</p>
+    <p class="ft-note">보험번역소 · 한 번 열어둔 뒤에는 브라우저 안에서만 처리됩니다 · 인터넷 연결 시 최신 버전을 받습니다</p>
   </footer>
 </div>
 
@@ -1328,7 +1323,7 @@ var TEN_RULES=[
   {key:"dm",      label:"당뇨병",   test:function(c,n){ return /^E1[0-4]/.test(c) || /당뇨/.test(n); }},
   {key:"hiv",     label:"에이즈·HIV", test:function(c,n){ return /^B2[0-4]/.test(c) || /에이즈|HIV/.test(n); }}
 ];
-/* 중대질병(암 + 기타) — 간편체 5년 문항에서 쓰는 묶음 */
+/* 중대질병(암 + 기타) — 5년 내 중대질병 기록 확인에 쓰는 묶음 */
 var MAJOR_OTHER=[
   {key:"stroke", label:"뇌졸중(뇌출혈·뇌경색)", test:function(c,n){ return /^I6[0-4]/.test(c) || /뇌졸중|뇌경색|뇌출혈/.test(n); }},
   {key:"mi",     label:"심근경색",             test:function(c,n){ return /^I2[12]/.test(c) || /심근경색/.test(n); }},
@@ -1345,7 +1340,7 @@ var CAUTION_RULES=[
   {key:"periph", label:"말초혈관질환", test:function(c,n){ return /^I7[0-9]/.test(c) || /말초혈관/.test(n); },
    why:"상품에 따라 심혈관질환으로 보는 경우가 있습니다."},
   {key:"renal",  label:"신부전", test:function(c,n){ return /^N18/.test(c) || /신부전/.test(n); },
-   why:"만성신부전은 중대질병(간편체 5년)에 해당할 수 있습니다."}
+   why:"만성신부전은 5년 내 중대질병 확인이 필요한 질환입니다."}
 ];
 
 function normCode(raw){
@@ -1380,7 +1375,7 @@ function cautionOf(code,dx){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   7) 분석 (기본진료정보 행 → 구간·질병·판정 재료)
+   7) 분석 (기본진료정보 행 → 구간·질병·확인 재료)
    ═══════════════════════════════════════════════════════════ */
 function isPharmacy(r){ return /약국/.test(r.hospital) || (!r.code && /해당\s*없음/.test(r.dx)); }
 
@@ -1837,7 +1832,7 @@ function buildReport(docs, A, base){
     var span=(parseDate(g.first)&&parseDate(g.last))?daysBetween(parseDate(g.first),parseDate(g.last)):0;
     if(!rs.length && g.rows.length>=3 && span>=90 && g.days>=60) rs.push("drugLong");
     if(!rs.length){
-      /* 30일 미만·상시복용 아님 — 고지 대상 아님(참고용)으로 따로 보관한다 */
+      /* 30일 미만·상시복용 아님 — 참고 구역으로 따로 보관한다 */
       restDrugs.push({label:g.label, ingr:g.ingr, days:g.days, max:g.max, n:g.rows.length, first:g.first, last:g.last});
       return;
     }
@@ -1965,7 +1960,7 @@ function buildReport(docs, A, base){
           treat7:treat7, strongN:strongN, checkN:checkN, baseStr:baseStr, from3:from3, from5:from5};
 }
 
-/* 리포트 → 자동 판정 플래그 */
+/* 리포트 → 자동 확인 플래그 */
 function autoFlags(rep){
   var f={surgery:false, surgeryDate:"", surgeryItem:"", surgery3m:false, admit3m:false, med:false, medLabel:"",
          med30:false, med30Label:"", treat7:false, treat7Label:"", exam:false, examNote:""};
@@ -1988,27 +1983,11 @@ function autoFlags(rep){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   9) 판정 (표준체 / 간편체)
+   9) 확인 필요 사항 정리 (v1.3.0)
+      · 등급·상품 안내 없이, 입력한 자료에서 확인된 사실과 "청약서에서 직접 확인할 것"만 중립적으로 정리한다
    ═══════════════════════════════════════════════════════════ */
-var GRADE_ORDER=[
-  {key:"3·10·5", n:10, note:"초경증"},
-  {key:"3·5·5",  n:5,  note:"경할증"},
-  {key:"3·3·5",  n:3,  note:"중할증"},
-  {key:"3·2·5",  n:2,  note:"중할증"},
-  {key:"3·1·5",  n:1,  note:"초간편"},
-  {key:"3·0·5",  n:0,  note:"입원·수술 0년"}
-];
 var BAND_LABEL={ none:"해당 없음", lt1:"1년 이내", "1to2":"1~2년 전", lt2:"2년 이내", "2to3":"2~3년 전", "3to5":"3~5년 전", "5to10":"5~10년 전", gt10:"10년 초과" };
 
-function bandWithin(band,n){
-  if(!band||band==="none"||n===0) return false;
-  if(band==="lt1") return n>=1;
-  if(band==="1to2"||band==="lt2") return n>=2;
-  if(band==="2to3") return n>=3;
-  if(band==="3to5") return n>=5;
-  if(band==="5to10") return n>=10;
-  return false;
-}
 function bandOfDate(dateStr, base){
   var d=parseDate(dateStr); if(!d) return "none";
   var days=daysBetween(d, base);
@@ -2046,101 +2025,18 @@ function bandFromData(A,M,auto){
 
 function judge(A,M,strict,auto){
   auto=auto||{};
-  var q1={
-    admit: A.m3.admits>0 || !!auto.admit3m,
-    /* ① 3개월 문항은 '3개월 안에 받은 수술'만 본다 (5년 내 수술은 ③) */
-    surgery: (M.surgery==="no") ? false
-             : ((M.surgery==="yes" && M.surgeryDate && M.surgeryDate>=A.from3) || (M.surgery!=="no" && !!auto.surgery3m)),
-    recheck: M.recheck==="yes",
-    dx: A.m3dxCount>0,
-    suspect: M.suspect==="yes",
-    treat: A.m3treatCount>0,
-    med: eff(M,"med",auto)
-  };
   var bd=bandFromData(A,M,auto);
-  var q4={ treat7: eff(M,"treat7",auto), med30: eff(M,"med30",auto), dx10: A.ten.length>0 };
-  var q5={ cancer: M.cancer==="yes" || A.majorCancer.length>0,
-           major: M.major==="yes" || A.majorOther.length>0 };
-
-  var std=[];
-  var q1Labels=[];
-  if(q1.admit) q1Labels.push("입원");
-  if(q1.surgery) q1Labels.push("수술");
-  if(q1.recheck) q1Labels.push("추가검사 필요소견");
-  if(q1.dx) q1Labels.push("질병확정진단");
-  if(q1.suspect) q1Labels.push("질병의심소견");
-  if(q1.treat) q1Labels.push("치료·투약");
-  if(q1.med) q1Labels.push("약물 상시 복용");
-  if(q1Labels.length) std.push({tag:"①", text:"최근 3개월: "+q1Labels.join(", ")});
-  if(M.recheck==="yes") std.push({tag:"②", text:"최근 1년: 추가검사(재검사) 실시"});
-  if(bd.band!=="none" && bandWithin(bd.band,5)) std.push({tag:"③", text:"최근 5년 이내 입원·수술 ("+BAND_LABEL[bd.band]+")"});
-  var q4Labels=[];
-  if(q4.treat7) q4Labels.push("계속하여 7일 이상 치료");
-  if(q4.med30) q4Labels.push("계속하여 30일 이상 투약");
-  if(q4.dx10) q4Labels.push("10대 질병 통원·투약");
-  if(q4Labels.length) std.push({tag:"④", text:"최근 5년: "+q4Labels.join(", ")});
-  var q5Labels=[];
-  if(q5.cancer) q5Labels.push("암");
-  if(q5.major) q5Labels.push("기타 중대질병");
-  if(q5Labels.length) std.push({tag:"⑤", text:"최근 5년 중대질병: "+q5Labels.join(", ")});
-  var stdPass=std.length===0;
-
-  /* 간편체 3개월 문항: 기본은 소견 3종 */
-  var flex3m=[];
-  if(q1.admit) flex3m.push("입원 필요소견");
-  if(q1.surgery) flex3m.push("수술 필요소견");
-  if(q1.recheck) flex3m.push("추가검사(재검사) 필요소견");
-  if(strict){
-    if(q1.dx) flex3m.push("질병 확정진단");
-    if(q1.suspect) flex3m.push("질병 의심소견");
-  }
-  var flex3mHit=flex3m.length>0;
-  var flexMajor=[];
-  if(q5.cancer) flexMajor.push("암");
-  if(q5.major) flexMajor.push("기타 중대질병");
-  var flexMajorHit=flexMajor.length>0;
-  var flexCare=strict && q4.dx10;
-
-  var grades=GRADE_ORDER.map(function(g){
-    var reasons=[];
-    if(flex3mHit) reasons.push("3개월 "+flex3m.join("·"));
-    if(bandWithin(bd.band,g.n)) reasons.push(g.n+"년 내 입원·수술");
-    if(flexMajorHit) reasons.push("5년 "+flexMajor.join("·"));
-    if(flexCare) reasons.push("5년 10대질병 통원·투약");
-    return {key:g.key, n:g.n, note:g.note, pass:reasons.length===0, reasons:reasons};
-  });
-
-  var rec=null;
-  if(stdPass){ rec={type:"standard", label:"표준체(일반심사)"}; }
-  else{
-    for(var i=0;i<grades.length;i++){ if(grades[i].pass){ rec={type:"grade", label:grades[i].key}; break; } }
-    if(!rec) rec={type:"none", label:"유병자·무심사 심사 필요"};
-  }
-  /* 모든 등급이 3개월 문항 때문에만 불가한 경우 — 그 항목을 빼면 통과하는 등급을 알려 준다 */
-  var alt=null;
-  if(rec.type==="none"){
-    for(var gi=0; gi<grades.length; gi++){
-      var left=grades[gi].reasons.filter(function(x){ return x.indexOf("3개월")!==0; });
-      if(!left.length){ alt=grades[gi].key; break; }
-    }
-  }
-
-  var warnings=[];
+  var notes=[];
   if(A.admits && A.admits.some(function(r){ return Number(r.days)<=1; })){
-    warnings.push("1일 입원 건이 잡혀 있습니다. 응급실 당일 체류(6시간 미만)라면 입원 고지 제외 대상이므로, 확인 시 3·2·5 이상 등급도 가능할 수 있습니다.");
+    notes.push("1일 입원 기록이 있습니다. 입원·통원 구분과 치료 내용은 원본 진료 내역과 청약서 질문으로 확인하세요.");
   }
-  if((q1.dx||q1.suspect) && !q1.admit && !q1.surgery && !q1.recheck){
-    if(strict) warnings.push("3개월 안 진료 이력(질병확정진단)을 반영해 간편체 3개월 문항에 걸렸습니다. 질병확정진단·의심소견을 묻지 않는 상품이면 위 스위치를 끄면 등급이 다시 계산됩니다.");
-    else warnings.push("3개월 안 진료 이력이 있습니다. 지금은 질병확정진단·의심소견을 묻지 않는 상품(스위치 꺼짐)으로 계산했습니다. 대부분의 간편체 상품은 확정진단·의심소견까지 봅니다.");
-  }
-  if(M.recheck==="unknown") warnings.push("최근 1년 추가검사(재검사) 여부는 청약서·소견서로 확인해야 합니다."+(auto.exam?" (세부진료에 검사 기록이 있습니다: "+auto.examNote+")":""));
-  if(M.med30==="unknown" && !auto.med30) warnings.push("계속하여 30일 이상 투약 여부를 확인해 주세요.");
-  if(M.surgery==="unknown" && !auto.surgery) warnings.push("수술 이력은 세부진료정보 PDF를 넣어야 잡힙니다. 소견서·수술기록지로도 확인해 주세요.");
-  if(bd.unknown) warnings.push("수술 이력은 있으나 수술일을 입력하지 않아 ‘2년 이내’로 보수적으로 판정했습니다. 날짜를 넣으면 구간이 정확해집니다.");
-  if(q5.cancer||q5.major) warnings.push("중대질병은 진단만 받고 치료 전이어도 5년 이내면 고지 대상입니다. 상품별 질병 범위를 청약서에서 확인하세요.");
-  if(stdPass) warnings.push("표준체로 통과했습니다. 간편체는 보험료가 더 비싸니 일반심사 견적을 먼저 받아보세요.");
-
-  return {std:{pass:stdPass, reasons:std}, grades:grades, recommended:rec, alt:alt, warnings:warnings, band:bd.band, bandUnknown:bd.unknown};
+  if(M.recheck==="unknown") notes.push("최근 1년 추가검사(재검사) 여부는 청약서·소견서로 확인해야 합니다."+(auto.exam?" (세부진료에 검사 기록이 있습니다: "+auto.examNote+")":""));
+  if(M.med30==="unknown" && !auto.med30) notes.push("계속하여 30일 이상 투약 여부를 확인해 주세요.");
+  if(M.surgery==="unknown" && !auto.surgery) notes.push("수술 이력은 세부진료정보 PDF를 넣어야 잡힙니다. 소견서·수술기록지로도 확인해 주세요.");
+  if(bd.unknown) notes.push("수술 이력은 있으나 수술일을 입력하지 않았습니다. 수술일을 넣으면 최근 5년 입원·수술 시기를 정확히 표시할 수 있습니다.");
+  if(A.ten.length) notes.push("최근 5년 10대질병 통원·투약 기록이 있습니다. 청약서 질문과 대조해 확인하세요.");
+  if(A.majorCancer.length || A.majorOther.length) notes.push("최근 5년 중대질병 진단 기록이 있습니다. 상품별 질병 범위는 청약서에서 확인하세요.");
+  return {band:bd.band, bandUnknown:bd.unknown, notes:notes};
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -2210,9 +2106,20 @@ function gojiSection(it){
 }
 
 function buildReportText(rep, A, M, R, opt){
-  /* 청약서용 문구 복사 — 1안: 고지할 항목·확인 필요만 간단히 (0건 구역·판정·참고·면책·사유 꼬리표 없음) */
+  /* 청약서용 문구 복사 (v1.3.0) — 참고용 면책·기준일·미입력 경고 + 확인 필요 항목만 간단히 */
   opt=opt||{};
   var maskH=!!opt.maskHospital;
+  var DISC="본 정리 결과는 참고용이며, 실제 고지 대상 여부는 가입 상품의 청약서 질문과 원본 자료로 최종 확인해야 합니다. 심평원 자료에 없는 내용은 반영되지 않습니다.";
+  var head=[DISC];
+  var base=(rep&&rep.baseStr)||(A&&A.baseStr)||"-";
+  head.push("기준일 (청약 예정일): "+base+" · 참고용");
+  var docs=opt.docs||{};
+  var miss=[];
+  if(!docs.basic) miss.push("기본진료");
+  if(!docs.sebu) miss.push("세부진료");
+  if(!docs.rx) miss.push("처방조제");
+  if(miss.length) head.push("⚠️ 미입력 자료: "+miss.join(" · ")+" (입력한 자료 기준 정리)");
+  var hdr=head.join("\n");
   var sec={adm:[], surg:[], treat7:[], drug30:[], other:[], check:[]};
   (rep?rep.items:[]).forEach(function(it){
     var k=gojiSection(it);
@@ -2239,8 +2146,8 @@ function buildReportText(rep, A, M, R, opt){
     blocks.push(sb.join("\n"));
   }
   pushBlock("■ 확인 필요", sec.check);
-  if(!blocks.length) return "고지 대상 및 확인 필요 항목이 없습니다.";
-  return blocks.join("\n\n");
+  if(!blocks.length) return hdr+"\n\n입력한 자료에서 확인된 항목이 없습니다.";
+  return hdr+"\n\n"+blocks.join("\n\n");
 }
 
 function itemLine(it, maskH){
@@ -2272,58 +2179,10 @@ function itemLine(it, maskH){
   return (it.isAuto?"[자동차보험] ":"")+(it.isDental?"[치과] ":"")+head+name;
 }
 
-/* 기존 호환용 (기본진료정보만 있을 때) */
+/* 기존 호환용 (기본진료정보만 있을 때) — v1.3.0부터는 참고용 문구 복사로 통일 */
 function buildSummary(A,M,R,opt){
   opt=opt||{};
-  if(opt.report) return buildReportText(opt.report, A, M, R, opt);
-  var maskH=!!opt.maskHospital;
-  var H=function(h){ return maskH?maskHospital(h):h; };
-  var L=[];
-  L.push("[심평원 PDF 고지 1차 분석]");
-  L.push("기준일: "+A.baseStr+" (청약 예정일 기준)");
-  L.push("자료: "+(opt.fileName||"기본진료정보 PDF")+" · "+A.total+"건 ("+A.firstDate+" ~ "+A.lastDate+")");
-  L.push("");
-  L.push("■ 구간별 진료");
-  [["3개월",A.m3],["1년",A.y1],["5년",A.y5]].forEach(function(p){
-    var w=p[1];
-    L.push("· "+p[0]+"("+w.from+"~"+w.to+"): "+w.count+"건 / 입원 "+w.admits+" / 내원일수 "+w.days+"일 / 진료비 "+fmtWon(w.cost)+"원");
-  });
-  L.push("");
-  L.push("■ 5년 내 입원 ("+A.admits.length+"건)");
-  if(!A.admits.length) L.push("· 없음");
-  else A.admits.forEach(function(r){
-    L.push("· "+r.date+" — "+dxNameClean(r.dx)+" ("+r.days+"일)");
-  });
-  L.push("");
-  L.push("■ 10대질병 스크리닝(5년): "+(A.ten.length?A.ten.length+"건 해당":"해당 없음"));
-  A.ten.forEach(function(t){
-    L.push("· ["+t.rule.label+"] "+(t.group.code?kcdDisp(t.group.code)+" ":"")+dxNameClean(t.group.dx)+" / "+t.group.count+"회 / 최근 "+t.group.last);
-  });
-  if(A.caution.length){
-    L.push("※ 범위 확인: "+A.caution.map(function(c){
-      return dxNameClean(c.group.dx)+"("+(c.group.code?kcdDisp(c.group.code):"-")+", "+c.group.last+")";
-    }).join(", "));
-  }
-  L.push("");
-  L.push("■ 고지 문항");
-  L.push("① 3개월: 진료 "+A.m3.count+"건(외래 "+A.m3treatCount+"·약국 "+A.m3pharmacy+"), 입원 "+A.m3.admits+
-    " / 표준체 "+(A.m3.count?"‘치료·투약’ 해당":"해당 없음")+" · 간편체는 소견서 확인 필요");
-  L.push("② 1년 추가검사: "+(M.recheck==="yes"?"있음":(M.recheck==="no"?"없음":"미확인")));
-  L.push("③ 5년 입원·수술: 입원 "+A.admits.length+"건"+(A.lastAdmit?"(최근 "+A.lastAdmit+")":"")+
-    " / 수술 "+(M.surgery==="yes"?"있음("+(M.surgeryDate||"날짜 미입력")+")":(M.surgery==="no"?"없음":"미확인")));
-  L.push("④ 5년 7일↑치료·30일↑투약: 단일 청구 7일↑ "+A.single7.length+"건, 동일질병 누적 7일↑ "+A.cum7.length+"종 / 30일↑투약 "+
-    (M.med30==="yes"?"있음":(M.med30==="no"?"없음":"미확인(투약일수 자료 없음)"))+" / 10대질병 "+(A.ten.length?"있음":"없음"));
-  L.push("⑤ 5년 중대질병: "+(A.majorCancer.length||A.majorOther.length?"있음":"없음")+
-    (M.cancer==="yes"||M.major==="yes"?" (직접 확인 반영)":""));
-  L.push("");
-  L.push("■ 판정");
-  L.push("표준체: "+(R.std.pass?"통과 가능(고지 없음)":"고지 후 심사 필요")+
-    (R.std.reasons.length?" ("+R.std.reasons.map(function(x){return x.tag;}).join("")+")":""));
-  L.push("간편체: "+R.grades.map(function(g){ return g.key+" "+(g.pass?"통과":"불가"); }).join(" / "));
-  L.push("추천: "+R.recommended.label+(R.recommended.type==="grade"?" (가장 유리한 등급)":""));
-  L.push("");
-  L.push("※ 본 분석기는 심평원 기본진료정보 PDF 기준 1차 스크리닝 참고용이며, 의사 소견서·검진 결과지·투약 상세내역 및 각 보험사 청약서 원문을 반드시 함께 확인하세요.");
-  return L.join("\n");
+  return buildReportText(opt.report||{items:[],soft:[]}, A, M, R, opt);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -2483,8 +2342,11 @@ function dentalDxText(codes){
 
 function buildDentalText(dr, docs){
   var L=[];
-  L.push("[치아보험 필수 고지사항 정리]");
-  L.push("작성 기준일: "+dr.baseStr+" (청약 예정일 기준)");
+  L.push("[치아보험 필수 고지사항 정리 — 참고용]");
+  L.push("본 정리 결과는 참고용이며, 실제 고지 대상 여부는 가입 상품의 청약서 질문과 원본 자료로 최종 확인해야 합니다. 심평원 자료에 없는 내용은 반영되지 않습니다.");
+  L.push("기준일 (청약 예정일): "+dr.baseStr+" · 참고용");
+  var dm=[]; if(!docs||!docs.basic) dm.push("기본진료"); if(!docs||!docs.sebu) dm.push("세부진료"); if(!docs||!docs.rx) dm.push("처방조제");
+  if(dm.length) L.push("⚠️ 미입력 자료: "+dm.join(" · ")+" (입력한 자료 기준 정리)");
   if(docs){
     var src=[];
     if(docs.basic) src.push("기본진료정보 "+docs.basic.rows.length+"건");
@@ -2525,7 +2387,7 @@ function buildDentalText(dr, docs){
   }else{
     L.push("→ 아니오 (1년 이내 충치·치료 기록 없음)");
   }
-  L.push("💡 충치 치료한 지 1년 이내라도 치료 종료 후 완치만 되면 즉시 가입 가능!");
+  L.push("※ 치료 종료·완치 여부와 고지 대상 여부는 청약서 질문과 치과 진료기록으로 확인하세요.");
   L.push("");
 
   /* ③ */
@@ -2556,7 +2418,7 @@ function buildDentalText(dr, docs){
     L.push("→ 아니오 (5년 이내 치주질환 상실·수술 기록 없음)");
   }
   if(dr.perio.except.length){
-    L.push("· 참고(고지 대상 아님): 스케일링·치근활택술·소파술만 시행한 기록 "+dr.perio.except.length+"건");
+    L.push("· 참고(정리 항목 외): 스케일링·치근활택술·소파술만 시행한 기록 "+dr.perio.except.length+"건");
     dr.perio.except.slice(0,3).forEach(function(c){
       var bits=[];
       var dx=dentalDxText(c.codes);
@@ -2565,7 +2427,7 @@ function buildDentalText(dr, docs){
       L.push("  · "+c.date+(bits.length?" / "+bits.join(" / "):""));
     });
   }
-  L.push("※ 치주염 치료 5년 이내라도 스케일링·치근활택술·소파술을 시행한 경우에는 가입 가능");
+  L.push("※ 스케일링·치근활택술·소파술만 시행한 경우 고지 여부는 청약서 질문과 대조해 확인하세요.");
   L.push("");
 
   /* 치과 진료 내역 */
@@ -2860,7 +2722,7 @@ function buildDentalText(dr, docs){
     renderMode();
     renderDental();
     renderSummary();
-    renderGrades();
+    renderNotes();
     renderQuestions();
     renderList();
     renderSebu();
@@ -2908,23 +2770,32 @@ function buildDentalText(dr, docs){
     });
   });
 
-  /* ---------- 결론 배너 ---------- */
+  /* ---------- 정리 요약 (v1.3.0 — 확인 필요 기록만) ---------- */
+  function missingDocs(docs){
+    var miss=[];
+    if(!docs||!docs.basic) miss.push("기본진료");
+    if(!docs||!docs.sebu) miss.push("세부진료");
+    if(!docs||!docs.rx) miss.push("처방조제");
+    return miss;
+  }
   function renderVerdict(){
-    var R=state.R, g=$("vGrade"), n=$("vNote");
-    if(R.recommended.type==="standard"){
-      g.textContent="표준체"; g.className="v-grade pass";
-      n.textContent="고지할 항목이 없어 일반심사로 통과합니다.";
-    }else if(R.recommended.type==="grade"){
-      g.textContent=R.recommended.label; g.className="v-grade";
-      n.textContent=(R.std.pass?"표준체 통과":"표준체는 고지 후 심사")+" · 간편체 "+R.recommended.label+" 통과";
+    var rep=state.rep||{items:[]}, R=state.R||{notes:[]};
+    var n=(rep.items||[]).length, g=$("vGrade"), nt=$("vNote");
+    if(n>0){
+      g.textContent="확인 필요 "+n+"건"; g.className="v-grade";
+      nt.textContent="입력한 심평원 자료에서 확인된 기록입니다. 실제 고지 대상 여부는 청약서 질문과 원본 자료로 확인하세요.";
     }else{
-      g.textContent="유병자 심사"; g.className="v-grade warn";
-      n.textContent=R.alt?("확정진단을 묻지 않는 상품이면 "+R.alt+" 통과") : "무심사·할증 심사가 필요합니다.";
+      g.textContent="입력한 자료에서 확인된 항목이 없습니다"; g.className="v-grade none";
+      nt.textContent="빠진 자료가 있다면 추가한 뒤 다시 확인해 주세요.";
     }
-    var adm=(R.warnings||[]).filter(function(w){ return w.indexOf("1일 입원")===0; })[0]||"";
+    var adm=(R.notes||[]).filter(function(w){ return w.indexOf("1일 입원")===0; })[0]||"";
     $("vWarn").hidden=!adm;
-    $("vWarn").textContent=adm?"1일 입원 건이 있습니다 · 응급실 당일 체류(6시간 미만)라면 3·2·5 이상도 가능":"";
-    $("strictSw").setAttribute("aria-checked", String(state.strict));
+    $("vWarn").textContent=adm;
+    /* 결과 상단: 기준일 · 미입력 자료 경고 */
+    $("rhBase").textContent=rep.baseStr||baseStrNow();
+    var miss=missingDocs(state.docs), w=$("rhWarn");
+    if(miss.length){ w.hidden=false; w.textContent="⚠️ 미입력 자료: "+miss.join(" · ")+" (입력한 자료 기준 정리)"; }
+    else { w.hidden=true; w.textContent=""; }
   }
   /* 자동차보험 스위치 */
   function renderAutoBar(){
@@ -2946,7 +2817,7 @@ function buildDentalText(dr, docs){
     var bRows=(state.docs.basic&&state.docs.basic.rows.length)||0;
     var allAuto=bRows>0 && n>=bRows;
     if(state.autoHide){
-      note.innerHTML="자동차보험 진료 <b>"+n+"건</b>을 빼고 계산했어요. 아래 건수·판정에 반영됩니다."
+      note.innerHTML="자동차보험 진료 <b>"+n+"건</b>을 빼고 계산했어요. 아래 건수·정리에 반영됩니다."
         +"<span class=\"abcaut\" id=\"autoCaut\">"+AUTO_CAUT+"</span>";
     }else{
       note.innerHTML="자동차보험 진료 <b>"+n+"건</b> — 딱지를 달아 함께 보여주고 있어요."+
@@ -2958,13 +2829,6 @@ function buildDentalText(dr, docs){
     state.autoHide=!state.autoHide;
     if(state.A) refresh(); else renderAutoBar();
   });
-
-  $("strictSw").addEventListener("click",function(){
-    state.strict=!state.strict;
-    this.setAttribute("aria-checked", String(state.strict));
-    recompute();
-  });
-
 
   /* ---------- 치과 빼고 보기 · 치아보험 화면 ---------- */
   function renderMode(){
@@ -2990,7 +2854,7 @@ function buildDentalText(dr, docs){
     bar.classList.remove("quiet");
     sw.disabled=false;
     if(state.dentalHide){
-      note.innerHTML="치과 진료 <b>"+n+"건</b>을 빼고 계산했어요. 아래 건수·판정에 반영됩니다."
+      note.innerHTML="치과 진료 <b>"+n+"건</b>을 빼고 계산했어요. 아래 건수·정리에 반영됩니다."
         +"<span class=\"daut\" id=\"dentCaut\">"+DENTAL_CAUT+"</span>";
     }else{
       note.innerHTML="치과 진료 <b>"+n+"건</b> — 🦷 딱지를 달아 함께 보여주고 있어요.";
@@ -3050,7 +2914,7 @@ function buildDentalText(dr, docs){
       "<div class='dqtop'><span class='dqn'>②</span><span class='dqt long'>최근 1년 이내 충치(치아우식증)로 진찰·검사(건강검진 포함)를 통해 치료(충전치료·보철치료)·투약을 받은 사실이 있거나, 치료가 필요하다는 진단을 받은 적이 있습니까?</span></div>"+
       "<div>"+h2a+"</div>"+
       "<p class='dqe'>"+h2b+"</p>"+h2c+
-      "<p class='dqex'>💡 충치 치료한 지 1년 이내라도 치료 종료 후 완치만 되면 즉시 가입 가능!</p></section>";
+      "<p class='dqex gray'>※ 치료 종료·완치 여부와 고지 대상 여부는 청약서 질문과 치과 진료기록으로 확인하세요.</p></section>";
 
     /* ③ 치주 5년 */
     var p=d.perio;
@@ -3083,7 +2947,7 @@ function buildDentalText(dr, docs){
     }
     var h3c="";
     if(p.except.length){
-      h3c="<div class='dqex gray'><b>고지 대상 아님(참고)</b> — 스케일링·치근활택술·소파술만 시행한 기록 "+
+      h3c="<div class='dqex gray'><b>정리 항목 외(참고)</b> — 스케일링·치근활택술·소파술만 시행한 기록 "+
         p.except.length+"건<br>"+p.except.slice(0,3).map(function(x){
           var dx=dentalDxText(x.codes);
           return esc(x.date)+(dx?" "+esc(dx):"")+(x.except.length?" — "+esc(x.except.slice(0,2).join(", ")):"");
@@ -3094,7 +2958,7 @@ function buildDentalText(dr, docs){
       "<div>"+h3a+"</div>"+
       "<p class='dqe'>5년 이내(<b>"+esc(d.from5)+"</b> ~ "+esc(d.baseStr)+") 치과 기록에서 본 결과입니다.</p>"+
       h3b+h3c+
-      "<p class='dqex gray'>※ 치주염 치료 5년 이내라도 <b>스케일링·치근활택술·소파술</b>을 시행한 경우에는 가입 가능</p></section>";
+      "<p class='dqex gray'>※ <b>스케일링·치근활택술·소파술</b>만 시행한 경우 고지 여부는 청약서 질문과 대조해 확인하세요.</p></section>";
 
     $("dentalCards").innerHTML=h1+h2+h3;
 
@@ -3331,7 +3195,7 @@ function buildDentalText(dr, docs){
       var r=byDateNewest(a,b);
       return state.timeDesc? r : -r;
     });
-    if(!items.length){ $("sumList").innerHTML="<p class='iempty'>고지할 항목이 없습니다.</p>"; return; }
+    if(!items.length){ $("sumList").innerHTML="<p class='iempty'>입력한 자료에서 확인된 항목이 없습니다.</p>"; return; }
     var groups={b3:[],b1:[],b2:[],b5:[]};
     items.forEach(function(it){ groups[bandKeyOf(it.date)].push(it); });
     var h="";
@@ -3386,7 +3250,7 @@ function buildDentalText(dr, docs){
       : "전체 <b>"+all.length+"건</b> · 기간은 마지막 진료일 기준";
     if(!rows.length){
       $("sumList").innerHTML="<p class='iempty'>"+
-        (key?"검색 결과가 없습니다. 다른 말로 찾아보세요.":"고지할 항목이 없습니다.")+"</p>";
+        (key?"검색 결과가 없습니다. 다른 말로 찾아보세요.":"입력한 자료에서 확인된 항목이 없습니다.")+"</p>";
       return;
     }
     var h="<table class='tbl'>"+
@@ -3427,7 +3291,7 @@ function buildDentalText(dr, docs){
          "<ul class='ilist'>"+arr.map(function(it){ return itemRow(it, s.key); }).join("")+"</ul>"+
          "</section>";
     });
-    $("sumList").innerHTML=h||"<p class='iempty'>고지할 항목이 없습니다.</p>";
+    $("sumList").innerHTML=h||"<p class='iempty'>입력한 자료에서 확인된 항목이 없습니다.</p>";
   }
 
 
@@ -3454,35 +3318,38 @@ function buildDentalText(dr, docs){
   function buildPrintSheet(){
     var rep=state.rep; if(!rep) return;
     var R=state.R||{}, items=(rep.items||[]).slice();
+    var miss=missingDocs(state.docs);
     var h="<div class='ps-head'>"+
       "<p class='ps-eyebrow'>중겸 이다영 설계사 · 보험번역소</p>"+
       "<h1>고지항목 요약</h1>"+
-      "<p class='ps-meta'>작성 기준일 <b>"+esc(rep.baseStr)+"</b> · 고지 항목 <b>"+rep.items.length+"건</b>"+
-      (R.recommended&&R.recommended.label?" · 추천 <b>"+esc(R.recommended.label)+"</b>":"")+
-      "</p></div>";
-    h+="<table class='ps-tbl'>"+
-       "<colgroup><col style='width:14%'><col style='width:12%'><col style='width:11%'>"+
-       "<col><col style='width:14%'></colgroup>"+
-       "<thead><tr><th>날짜</th><th>구분</th><th>기간</th><th>진단·약물명</th><th class='n'>일수/비고</th></tr></thead><tbody>";
-    var total=0;
-    BANDS.forEach(function(bd){
-      var arr=items.filter(function(it){ return bandKeyOf(it.date)===bd.key; }).sort(byDateNewest);
-      if(!arr.length) return;
-      total+=arr.length;
-      h+="<tr class='ps-band'><td colspan='5'>"+bd.label+" · "+arr.length+"건</td></tr>";
-      arr.forEach(function(it){
-        var sec=gojiSection(it), c=itemCore(it, sec);
-        h+="<tr>"+
-          "<td class='psno'>"+esc(c.date||"—")+"</td>"+
-          "<td class='psg'>"+(SEC_BADGE[sec]||["확인"])[0]+"</td>"+
-          "<td>"+bandLabelOf(it.date)+"</td>"+
-          "<td>"+esc(c.name)+(it.hosp?" <span style='color:#6b7280'>("+esc(it.hosp)+")</span>":"")+"</td>"+
-          "<td class='psn'>"+esc(tableNote(it, sec))+"</td></tr>";
+      "<p class='ps-meta'>기준일 (청약 예정일) <b>"+esc(rep.baseStr)+"</b> · 참고용 · 확인 항목 <b>"+rep.items.length+"건</b></p>"+
+      (miss.length?"<p class='ps-warn'>⚠️ 미입력 자료: "+esc(miss.join(" · "))+" (입력한 자료 기준 정리)</p>":"")+
+      "</div>";
+    if(!items.length){
+      h+="<p class='ps-empty'>입력한 자료에서 확인된 항목이 없습니다.</p>";
+    }else{
+      h+="<table class='ps-tbl'>"+
+         "<colgroup><col style='width:14%'><col style='width:12%'><col style='width:11%'>"+
+         "<col><col style='width:14%'></colgroup>"+
+         "<thead><tr><th>날짜</th><th>구분</th><th>기간</th><th>진단·약물명</th><th class='n'>일수/비고</th></tr></thead><tbody>";
+      BANDS.forEach(function(bd){
+        var arr=items.filter(function(it){ return bandKeyOf(it.date)===bd.key; }).sort(byDateNewest);
+        if(!arr.length) return;
+        h+="<tr class='ps-band'><td colspan='5'>"+bd.label+" · "+arr.length+"건</td></tr>";
+        arr.forEach(function(it){
+          var sec=gojiSection(it), c=itemCore(it, sec);
+          h+="<tr>"+
+            "<td class='psno'>"+esc(c.date||"—")+"</td>"+
+            "<td class='psg'>"+(SEC_BADGE[sec]||["확인"])[0]+"</td>"+
+            "<td>"+bandLabelOf(it.date)+"</td>"+
+            "<td>"+esc(c.name)+(it.hosp?" <span style='color:#6b7280'>("+esc(it.hosp)+")</span>":"")+"</td>"+
+            "<td class='psn'>"+esc(tableNote(it, sec))+"</td></tr>";
+        });
       });
-    });
-    h+="</tbody></table>";
-    h+="<p class='ps-disc'>심평원 PDF 기준 1차 스크리닝 참고용입니다. 소견서·검사 결과지·청약서 원문을 함께 확인하세요. "+
-       "실제 인수 여부는 보험사 심사 결과에 따릅니다.</p>"+
+      h+="</tbody></table>";
+    }
+    h+="<p class='ps-disc'>본 정리 결과는 참고용이며, 실제 고지 대상 여부는 가입 상품의 청약서 질문과 원본 자료로 최종 확인해야 합니다. 심평원 자료에 없는 내용은 반영되지 않습니다. "+
+       "소견서·검사 결과지·청약서 원문을 함께 확인하세요.</p>"+
        "<p class='ps-foot'>보험번역소 · 고지분석기 · 중겸 이다영 설계사 (무료 공유판 · 무단 공유 금지) "+esc(rep.baseStr)+"</p>";
     $("printSheet").innerHTML=h;
   }
@@ -3494,30 +3361,16 @@ function buildDentalText(dr, docs){
     window.addEventListener("afterprint",function(){ document.title=old; },{once:true});
     setTimeout(function(){ window.print(); },60);
   });
-  /* ---------- 판정 근거 ---------- */
-  function renderGrades(){
-    var R=state.R;
-    $("stdRes").textContent=R.std.pass?"통과 가능":"고지 후 심사";
-    $("stdRes").className="vres "+(R.std.pass?"ok":"no");
-    $("stdReasons").innerHTML=R.std.reasons.length
-      ? R.std.reasons.map(function(r){ return "<li><span>"+r.tag+"</span>"+esc(r.text)+"</li>"; }).join("")
-      : "<li class='none'>표준체 문항에 걸리는 항목이 없습니다.</li>";
-    $("gradeList").innerHTML=R.grades.map(function(g){
-      var rec=(R.recommended.type==="grade" && R.recommended.label===g.key);
-      var sub=g.pass ? g.note : cut(g.reasons.join(" / "), 30);
-      return "<div class='grow"+(rec?" rec":"")+"'>"+
-        "<span class='gk'>"+g.key+"</span>"+
-        "<span class='gn'>"+esc(sub)+"</span>"+
-        "<span class='gs "+(g.pass?"ok":"no")+"'>"+(g.pass?"통과":"불가")+"</span></div>";
-    }).join("");
-    $("recLine").textContent="추천 "+R.recommended.label+
-      (R.alt?" · 확정진단을 묻지 않는 상품이면 "+R.alt+" 통과":"");
-    var ws=(R.warnings||[]).filter(function(w){ return w.indexOf("3개월 안")<0; }).slice(0,4);
+  /* ---------- 확인 필요 사항 ---------- */
+  function renderNotes(){
+    var R=state.R||{notes:[]};
+    var ws=(R.notes||[]).slice(0,6);
     $("warnList").innerHTML=ws.length
       ? ws.map(function(w){ return "<li>"+esc(w)+"</li>"; }).join("")
-      : "";
+      : "<li class='none'>별도로 확인이 필요한 항목은 없습니다.</li>";
   }
 
+  /* ---------- 문항별 ---------- */
   /* ---------- 문항별 ---------- */
   function seg3(key,val){
     var opts=[["yes","있음"],["no","없음"],["unknown","모름"]];
@@ -3763,7 +3616,7 @@ function buildDentalText(dr, docs){
     }
     var t=rep.restTreat||[], d=rep.restDrugs||[];
     if(t.length||d.length){
-      h+="<p class='refnote' style='margin-top:18px'>7일 미만 통원 "+t.length+"건 · 30일 미만 투약 "+d.length+"종 — 고지 대상이 아닙니다.</p>";
+      h+="<p class='refnote' style='margin-top:18px'>7일 미만 통원 "+t.length+"건 · 30일 미만 투약 "+d.length+"종 — 정리 항목에서 제외한 참고 기록입니다. 청약서 질문과 대조해 확인하세요.</p>";
       if(t.length){
         h+="<div class='mini'>"+t.slice(0,6).map(function(x){
           return "<div class='mrow'><span class='md'>"+esc(x.date.slice(2))+"</span>"+
@@ -3846,7 +3699,6 @@ function buildDentalText(dr, docs){
     state.dentalHide=false; state.dental=null; state.dentalStat={rows:0,sebu:0,rx:0,dateN:0};
     state.M={surgery:"unknown",surgeryDate:"",recheck:"unknown",med30:"unknown",med:"unknown",
              suspect:"unknown",cancer:"unknown",major:"unknown",treat7:"unknown"};
-    $("strictSw").setAttribute("aria-checked","true");
     $("autoSw").setAttribute("aria-checked","false");
     $("dentSw").setAttribute("aria-checked","false");
     $("autoBar").hidden=true; $("dentBar").hidden=true;

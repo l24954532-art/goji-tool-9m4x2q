@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 고지분석기 v1.3.2 (2026-12-19) — 복사 문구 처방약 영문 성분명 괄호 제거 · 인쇄 요약에 3개월 이내 진료 포함(확인 항목 건수 일치) · 인쇄 표 기간 열 제거(열 너비 재배분) · 복사 문구 병원명 미포함 유지 · v1.3.1 기능 유지 · 소유자 워터마크 유지 -->
+<!-- 고지분석기 v1.3.3 (2026-12-19) — 복사 문구 맨 위 참고용 면책 안내문 제거(일반·치아) · 화면 결과·인쇄 요약 안내문 유지 · v1.3.2 기능 유지 · 소유자 워터마크 유지 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -498,7 +498,7 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
     </div>
     <h1>고지항목 정리</h1>
     <p class="sub">심평원 자료에서 청약 전 확인이 필요한 항목을 정리합니다 (참고용)</p>
-    <p class="verline">v1.3.2 · 적용 기준: 3개월·1년·2년·5년 기간별 정리 · 심평원 PDF(기본진료·세부진료·처방조제)에 없는 내용은 반영되지 않습니다</p>
+    <p class="verline">v1.3.3 · 적용 기준: 3개월·1년·2년·5년 기간별 정리 · 심평원 PDF(기본진료·세부진료·처방조제)에 없는 내용은 반영되지 않습니다</p>
   </header>
 
   <!-- ══ 업로드 ══ -->
@@ -2131,11 +2131,10 @@ var BOUND_NOTE="※ 기간 기준: 기간 내(기준일 역산) 기록을 우선
 var PRINT_NOTE="※ 아래 기록은 입력된 심평원 자료 기준 참고용이며, 실제 고지 여부는 청약서 질문과 원본 자료로 확인하세요.";
 
 function buildReportText(rep, A, M, R, opt){
-  /* 청약서용 문구 복사 (v1.3.1) — 참고용 면책·기준일·입력 자료·미입력 경고 + 확인할 기록만 간단히 */
+  /* 청약서용 문구 복사 (v1.3.3) — 기준일·입력 자료·미입력 경고 + 확인할 기록만 간단히 (맨 위 참고용 면책 안내문은 복사 문구에서 제외) */
   opt=opt||{};
   var maskH=!!opt.maskHospital;
-  var DISC="본 정리 결과는 참고용이며, 실제 고지 대상 여부는 가입 상품의 청약서 질문과 원본 자료로 최종 확인해야 합니다. 심평원 자료에 없는 내용은 반영되지 않습니다.";
-  var head=[DISC];
+  var head=[];
   var base=(rep&&rep.baseStr)||(A&&A.baseStr)||"-";
   head.push("기준일 (청약 예정일): "+base+" · 참고용");
   var docs=opt.docs||{};
@@ -2407,7 +2406,6 @@ function dentalDxText(codes){
 function buildDentalText(dr, docs){
   var L=[];
   L.push("[치아보험 필수 고지사항 정리 — 참고용]");
-  L.push("본 정리 결과는 참고용이며, 실제 고지 대상 여부는 가입 상품의 청약서 질문과 원본 자료로 최종 확인해야 합니다. 심평원 자료에 없는 내용은 반영되지 않습니다.");
   L.push("기준일 (청약 예정일): "+dr.baseStr+" · 참고용");
   var hv=[]; if(docs&&docs.basic) hv.push("기본진료"); if(docs&&docs.sebu) hv.push("세부진료"); if(docs&&docs.rx) hv.push("처방조제");
   L.push("입력 자료: "+(hv.length?hv.join(" · "):"없음"));

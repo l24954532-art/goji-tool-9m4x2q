@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 고지분석기 v1.3.0 (2026-12-19) — 마이너스 개편(등급·상품 안내 제거, 확인 필요 정리) · 면책·기준일(청약 예정일)·미입력 경고 추가 · v1.2.1 기능 유지 · 소유자 워터마크 유지 -->
+<!-- 고지분석기 v1.3.1 (2026-12-19) — 입력 자료 줄 항상 표시 · 확인할 기록 톤 순화 · 인쇄 표 위 참고용 안내 · 5년 경계 기준 안내 추가 · v1.3.0 기능 유지 · 소유자 워터마크 유지 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -131,8 +131,8 @@ body{
 .isec:first-child .sec{margin-top:16px; padding-top:0; border-top:0;}
 .sec::before{content:""; flex:0 0 auto; width:3px; height:15px; border-radius:2px; background:var(--sc);}
 .sec .seci{font-size:15px; line-height:1;}
-.sec .sect{font-size:15.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink);}
-.sec .secn{margin-left:auto; font-size:12.5px; font-weight:800; color:var(--ink3);
+.sec .sect{font-size:15.5px; font-weight:800; letter-spacing:-.02em; color:var(--ink); line-height:1.35; word-break:keep-all; min-width:0; flex:1 1 auto;}
+.sec .secn{margin-left:auto; flex:0 0 auto; white-space:nowrap; font-size:12.5px; font-weight:800; color:var(--ink3);
   font-variant-numeric:tabular-nums;}
 .ilist{list-style:none; margin:0; padding:0;}
 .irow{padding:15px 0; border-bottom:1px solid var(--line); list-style:none;}
@@ -375,7 +375,7 @@ body{
 .tlband .irow{padding:14px 0;}
 .tlband .irow:last-child{border-bottom:0; padding-bottom:2px;}
 
-/* ── 컬러 뱃지: 입원 / 수술 / 7일↑통원 / 30일↑투약 / 확인 ── */
+/* ── 컬러 뱃지: 입원 / 수술 / 7일↑통원 / 누적 30일↑ / 확인 ── */
 .gb{display:inline-block; flex:0 0 auto; font-size:10.5px; font-weight:800; letter-spacing:-.02em;
   border-radius:99px; padding:2.5px 8px; white-space:nowrap; border:1px solid transparent; line-height:1.35;}
 .gb.adm{background:#e9f0fd; color:#1d4ed8; border-color:#d6e2fb;}
@@ -403,7 +403,7 @@ body{
 /* ── 표 보기: 콤팩트 표 ── */
 table.tbl{width:100%; border-collapse:collapse; table-layout:fixed; margin:12px 0 0;}
 table.tbl col.c1{width:15%;}
-table.tbl col.c2{width:12%;}
+table.tbl col.c2{width:17%;}
 table.tbl col.c3{width:12.5%;}
 table.tbl col.c5{width:16%;}
 table.tbl th{font-size:10px; font-weight:800; color:var(--ink3); text-align:left; letter-spacing:-.04em;
@@ -443,6 +443,7 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
 .rh-meta b{font-variant-numeric:tabular-nums;}
 .rh-ref{flex:none; font-size:11px; font-weight:800; color:var(--amber); background:var(--amberbg); border-radius:999px; padding:3px 8px;}
 .rh-warn{margin:10px 0 0; padding:10px 12px; border-radius:10px; background:#fff4e5; color:#8a4b00; font-size:12.5px; font-weight:700; line-height:1.5; word-break:keep-all;}
+.rh-bound{margin:10px 0 0; padding:10px 12px; border-radius:10px; background:#eef4ff; color:#1d3f74; font-size:12px; font-weight:700; line-height:1.55; word-break:keep-all;}
 .rh-disc{margin:10px 0 0; font-size:11.5px; color:var(--ink3); line-height:1.55; word-break:keep-all;}
 .v-grade.none{font-size:21px; letter-spacing:-.03em; color:var(--ink2); line-height:1.3;}
 .sh-note{margin:-6px 0 6px; font-size:12.5px; color:var(--ink3); line-height:1.55; word-break:keep-all;}
@@ -462,6 +463,7 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
   .ps-head h1{margin:3px 0 0; font-size:17pt; font-weight:800; color:#16325c; letter-spacing:-.02em;}
   .ps-meta{margin:5px 0 0; font-size:9pt; color:#4b5563; font-weight:600;}
   .ps-meta b{color:#111827;}
+  .ps-note{margin:0 0 8px; font-size:8.5pt; color:#4b5563; font-weight:600; line-height:1.55; word-break:keep-all;}
   .ps-tbl{width:100%; border-collapse:collapse; table-layout:fixed;}
   .ps-tbl th{background:#eef3fa !important; color:#16325c; font-size:8.5pt; font-weight:800; text-align:left;
     padding:5px 7px; border:1px solid #c8d4e4;
@@ -476,6 +478,7 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
     -webkit-print-color-adjust:exact; print-color-adjust:exact;}
   .ps-tbl tr{break-inside:avoid; page-break-inside:avoid;}
   .ps-warn{margin:8px 0 0; padding:6px 8px; border:1px solid #f0c98a; background:#fff7ec !important; color:#8a4b00; font-size:8.5pt; font-weight:700; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .ps-bound{margin:6px 0 0; padding:5px 8px; border:1px solid #c7d8f2; background:#eef4ff !important; color:#1d3f74; font-size:8pt; font-weight:700; line-height:1.55; word-break:keep-all; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
   .ps-empty{margin:10px 0 0; padding:10px 12px; border:1px dashed #c8d4e4; font-size:9pt; color:#4b5563; font-weight:600;}
   .ps-disc{margin:12px 0 0; font-size:7.5pt; color:#6b7280; line-height:1.65;}
   .ps-foot{margin:10px 0 0; padding-top:6px; border-top:1px solid #d9e1ec;
@@ -495,7 +498,7 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
     </div>
     <h1>고지항목 정리</h1>
     <p class="sub">심평원 자료에서 청약 전 확인이 필요한 항목을 정리합니다 (참고용)</p>
-    <p class="verline">v1.3.0 · 적용 기준: 3개월·1년·2년·5년 기간별 정리 · 심평원 PDF(기본진료·세부진료·처방조제)에 없는 내용은 반영되지 않습니다</p>
+    <p class="verline">v1.3.1 · 적용 기준: 3개월·1년·2년·5년 기간별 정리 · 심평원 PDF(기본진료·세부진료·처방조제)에 없는 내용은 반영되지 않습니다</p>
   </header>
 
   <!-- ══ 업로드 ══ -->
@@ -545,6 +548,7 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
     <section class="card rhead" id="resultHead">
       <p class="rh-meta"><span>기준일 (청약 예정일) <b id="rhBase">-</b></span><span class="rh-ref">참고용</span></p>
       <p class="rh-warn" id="rhWarn" hidden></p>
+      <p class="rh-bound" id="rhBound" hidden></p>
       <p class="rh-disc">본 정리 결과는 참고용이며, 실제 고지 대상 여부는 가입 상품의 청약서 질문과 원본 자료로 최종 확인해야 합니다. 심평원 자료에 없는 내용은 반영되지 않습니다.</p>
     </section>
 
@@ -578,12 +582,12 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
 
       <section class="card">
         <div class="ih">
-          <h2>고지할 항목</h2>
+          <h2>확인할 항목</h2>
           <span class="ih-n" id="sumN">0건</span>
         </div>
 
         <!-- 보기 전환 3종 -->
-        <div class="gvseg" id="gvSeg" role="tablist" aria-label="고지 항목 보기 방식">
+        <div class="gvseg" id="gvSeg" role="tablist" aria-label="확인 항목 보기 방식">
           <button type="button" data-gv="time" aria-pressed="true" role="tab">날짜순</button>
           <button type="button" data-gv="table" aria-pressed="false" role="tab">표 보기</button>
           <button type="button" data-gv="item" aria-pressed="false" role="tab">항목별</button>
@@ -600,7 +604,7 @@ table.tbl td.tno{font-size:11px; font-weight:800; color:var(--ink2); text-align:
           <div class="qbox">
             <span class="qi" aria-hidden="true">🔍</span>
             <input id="qInput" type="search" enterkeyhint="search" autocomplete="off"
-                   placeholder="병원명 · 병명 · 약물명" aria-label="고지 항목 빠른 검색">
+                   placeholder="병원명 · 병명 · 약물명" aria-label="확인 항목 빠른 검색">
             <button class="qclr" type="button" id="qClr" aria-label="검색어 지우기" hidden>✕</button>
           </div>
           <p class="qmeta" id="qMeta"></p>
@@ -1577,7 +1581,7 @@ var REASON={
   surgery: {code:"③", label:"5년 내 수술",      level:"strong"},
   cancer:  {code:"⑤", label:"5년 내 중대질병",  level:"strong"},
   ten:     {code:"④", label:"10대질병 통원",     level:"strong"},
-  drug30:  {code:"④", label:"30일 이상 투약",    level:"strong"},
+  drug30:  {code:"④", label:"누적 30일 이상 투약",  level:"strong"},
   chronic: {code:"①", label:"상시 복용 의심",    level:"strong"},
   treat7:  {code:"④", label:"5년 7일↑ 통원(확인)", level:"check"},
   exam:    {code:"②", label:"검사·조직검사",     level:"check"},
@@ -1952,12 +1956,30 @@ function buildReport(docs, A, base){
   });
   soft.sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
 
+  /* v1.3.1: 5년 경계(기준일 역산)보다 시작일이 앞선 장기 투약·통원 감지 — 결과 상단·복사·인쇄의 기간 기준 안내용 */
+  var crossed=[];
+  items.forEach(function(it){
+    if(it.kind==="drug" && it.dateFrom && it.dateFrom<from5) crossed.push("drug");
+  });
+  if(docs && docs.basic){
+    var preKeys={};
+    docs.basic.rows.forEach(function(r){
+      if(!r.date || r.date>=from5 || r.date>baseStr) return;
+      if(r.inout==="입원" || isPharmacy(r)) return;
+      preKeys[normCode(r.code)+"|"+dxNameClean(r.dx)]=1;
+    });
+    items.forEach(function(it){
+      if(it.kind!=="treat7") return;
+      if(preKeys[normCode(it.code)+"|"+(it.dxName||"")]) crossed.push("treat7");
+    });
+  }
+
   var strongN=items.filter(function(x){return x.level==="strong";}).length;
   var checkN=items.filter(function(x){return x.level==="check";}).length;
 
   return {items:items, soft:soft, excl:excl, sebuHits:sebuHits, drugs:drugList,
           restTreat:restTreat, restDrugs:restDrugs,
-          treat7:treat7, strongN:strongN, checkN:checkN, baseStr:baseStr, from3:from3, from5:from5};
+          treat7:treat7, strongN:strongN, checkN:checkN, baseStr:baseStr, from3:from3, from5:from5, crossed:crossed};
 }
 
 /* 리포트 → 자동 확인 플래그 */
@@ -2091,8 +2113,8 @@ function reasonText(rk){
 }
 
 /* 리포트 중심 요약 (3종 통합) */
-/* 고지 항목을 청약서 문항 단위로 나눈다 — 화면 요약과 복사 문구가 같은 기준을 쓴다
-   입원 / 수술 / 7일↑ 통원 / 30일↑ 투약 / 그 밖의 고지 대상 / 확인 필요 */
+/* 확인 항목을 청약서 문항 단위로 나눈다 — 화면 요약과 복사 문구가 같은 기준을 쓴다
+   5년 이내 확인할 기록 — 입원 / 수술 / 7일 이상 통원 / 누적 30일 이상 투약 / 그 밖에 확인할 항목 / 확인 필요 */
 function gojiSection(it){
   var r=it.reasons||[];
   if(it.kind==="treat7") return "treat7";
@@ -2105,8 +2127,11 @@ function gojiSection(it){
   return "check";                                  /* 검사·시술·상시복용 등은 확인 필요 */
 }
 
+var BOUND_NOTE="※ 기간 기준: 기간 내(기준일 역산) 기록을 우선 집계하며, 경계에 걸친 장기 투약·통원은 원본 처방·진료 내역으로 기간 안팎을 함께 확인하세요.";
+var PRINT_NOTE="※ 아래 기록은 입력된 심평원 자료 기준 참고용이며, 실제 고지 여부는 청약서 질문과 원본 자료로 확인하세요.";
+
 function buildReportText(rep, A, M, R, opt){
-  /* 청약서용 문구 복사 (v1.3.0) — 참고용 면책·기준일·미입력 경고 + 확인 필요 항목만 간단히 */
+  /* 청약서용 문구 복사 (v1.3.1) — 참고용 면책·기준일·입력 자료·미입력 경고 + 확인할 기록만 간단히 */
   opt=opt||{};
   var maskH=!!opt.maskHospital;
   var DISC="본 정리 결과는 참고용이며, 실제 고지 대상 여부는 가입 상품의 청약서 질문과 원본 자료로 최종 확인해야 합니다. 심평원 자료에 없는 내용은 반영되지 않습니다.";
@@ -2114,11 +2139,17 @@ function buildReportText(rep, A, M, R, opt){
   var base=(rep&&rep.baseStr)||(A&&A.baseStr)||"-";
   head.push("기준일 (청약 예정일): "+base+" · 참고용");
   var docs=opt.docs||{};
+  var have=[];
+  if(docs.basic) have.push("기본진료");
+  if(docs.sebu) have.push("세부진료");
+  if(docs.rx) have.push("처방조제");
+  head.push("입력 자료: "+(have.length?have.join(" · "):"없음"));
   var miss=[];
   if(!docs.basic) miss.push("기본진료");
   if(!docs.sebu) miss.push("세부진료");
   if(!docs.rx) miss.push("처방조제");
   if(miss.length) head.push("⚠️ 미입력 자료: "+miss.join(" · ")+" (입력한 자료 기준 정리)");
+  if(rep&&rep.crossed&&rep.crossed.length) head.push(BOUND_NOTE);
   var hdr=head.join("\n");
   var sec={adm:[], surg:[], treat7:[], drug30:[], other:[], check:[]};
   (rep?rep.items:[]).forEach(function(it){
@@ -2133,13 +2164,17 @@ function buildReportText(rep, A, M, R, opt){
     arr.forEach(function(it,i){ b.push((i+1)+". "+itemLine(it,maskH)); });
     blocks.push(b.join("\n"));
   }
-  pushBlock("■ 5년 내 입원", sec.adm);
-  pushBlock("■ 5년 내 수술", sec.surg);
-  pushBlock("■ 5년 내 7일 이상 통원", sec.treat7);
-  pushBlock("■ 5년 내 30일 이상 투약", sec.drug30, "종");
-  pushBlock("■ 그 밖의 고지할 항목", sec.other);
+  pushBlock("■ 5년 이내 확인할 기록 — 입원", sec.adm);
+  pushBlock("■ 5년 이내 확인할 기록 — 수술", sec.surg);
+  pushBlock("■ 5년 이내 확인할 기록 — 7일 이상 통원", sec.treat7);
+  if(sec.drug30.length){
+    var db=["■ 5년 이내 확인할 기록 — 누적 30일 이상 투약 (연속 여부 확인 · "+sec.drug30.length+"종)"];
+    sec.drug30.forEach(function(it,i){ db.push((i+1)+". "+itemLine(it,maskH)); });
+    blocks.push(db.join("\n"));
+  }
+  pushBlock("■ 그 밖에 확인할 항목", sec.other);
   if(soft.length){
-    var sb=["■ 3개월 이내 진료 ("+soft.length+"건)"];
+    var sb=["■ 3개월 이내 확인할 기록 — 진료 ("+soft.length+"건)"];
     soft.forEach(function(s){
       sb.push("· "+s.date+(s.names.length?" — "+s.names.join(", "):""));
     });
@@ -2345,6 +2380,8 @@ function buildDentalText(dr, docs){
   L.push("[치아보험 필수 고지사항 정리 — 참고용]");
   L.push("본 정리 결과는 참고용이며, 실제 고지 대상 여부는 가입 상품의 청약서 질문과 원본 자료로 최종 확인해야 합니다. 심평원 자료에 없는 내용은 반영되지 않습니다.");
   L.push("기준일 (청약 예정일): "+dr.baseStr+" · 참고용");
+  var hv=[]; if(docs&&docs.basic) hv.push("기본진료"); if(docs&&docs.sebu) hv.push("세부진료"); if(docs&&docs.rx) hv.push("처방조제");
+  L.push("입력 자료: "+(hv.length?hv.join(" · "):"없음"));
   var dm=[]; if(!docs||!docs.basic) dm.push("기본진료"); if(!docs||!docs.sebu) dm.push("세부진료"); if(!docs||!docs.rx) dm.push("처방조제");
   if(dm.length) L.push("⚠️ 미입력 자료: "+dm.join(" · ")+" (입력한 자료 기준 정리)");
   if(docs){
@@ -2599,7 +2636,7 @@ function buildDentalText(dr, docs){
           ? (wasEmpty ? "<b>PDF "+loaded.length+"개</b>를 읽었습니다"
                       : "<b>"+added.join(" · ")+"</b>를 더했습니다")
           : "이미 넣은 PDF입니다")+
-        "<br>3종 합계 <b>"+total.toLocaleString()+"행</b> · 고지 항목 <b>"+state.rep.items.length+"건</b>"+
+        "<br>3종 합계 <b>"+total.toLocaleString()+"행</b> · 확인할 항목 <b>"+state.rep.items.length+"건</b>"+
         (missing.length?"<br>빠진 종류: "+missing.join(" · ")+" — + PDF 더 추가하기로 이어서 넣을 수 있어요":"")+
         (dupes.length?"<br>이미 넣은 파일: "+dupes.join(", "):"")+
         (failed.length?"<br>못 읽은 파일: "+failed.join(" / "):""));
@@ -2796,6 +2833,12 @@ function buildDentalText(dr, docs){
     var miss=missingDocs(state.docs), w=$("rhWarn");
     if(miss.length){ w.hidden=false; w.textContent="⚠️ 미입력 자료: "+miss.join(" · ")+" (입력한 자료 기준 정리)"; }
     else { w.hidden=true; w.textContent=""; }
+    /* 결과 상단: 5년 경계에 걸친 장기 투약·통원이 있을 때만 기간 기준 1줄 안내 (v1.3.1) */
+    var bo=$("rhBound");
+    if(bo){
+      if(rep.crossed && rep.crossed.length){ bo.hidden=false; bo.textContent=BOUND_NOTE; }
+      else { bo.hidden=true; bo.textContent=""; }
+    }
   }
   /* 자동차보험 스위치 */
   function renderAutoBar(){
@@ -2993,7 +3036,7 @@ function buildDentalText(dr, docs){
     if(it.kind==="treat7") return "통원 7일↑";
     if(it.kind==="proc") return "시술·치과";
     if(it.kind==="drug"){
-      if(it.reasons.indexOf("drug30")>=0) return "투약 30일↑";
+      if(it.reasons.indexOf("drug30")>=0) return "누적 30일↑";
       if(it.reasons.indexOf("chronic")>=0) return "상시복용";
       return "장기복용";
     }
@@ -3011,13 +3054,13 @@ function buildDentalText(dr, docs){
     var i=s.lastIndexOf(" ",n);
     return s.slice(0, i>n*0.6?i:n-1)+"…";
   }
-  /* 섹션: 청약서 문항 단위로 나눈다 (입원 / 수술 / 7일↑ 통원 / 30일↑ 투약 / 확인 필요) */
+  /* 섹션: 청약서 문항 단위로 나눈다 (5년 이내 확인할 기록 — 입원 / 수술 / 7일 이상 통원 / 누적 30일 이상 투약 / 확인 필요) */
   var SECTIONS=[
-    {key:"adm",    emoji:"🏥", label:"입원"},
-    {key:"surg",   emoji:"🔪", label:"수술"},
-    {key:"treat7", emoji:"🚶", label:"7일 이상 통원"},
-    {key:"drug30", emoji:"💊", label:"30일 이상 투약"},
-    {key:"other",  emoji:"📌", label:"그 밖의 고지 대상"},
+    {key:"adm",    emoji:"🏥", label:"5년 이내 확인할 기록 — 입원"},
+    {key:"surg",   emoji:"🔪", label:"5년 이내 확인할 기록 — 수술"},
+    {key:"treat7", emoji:"🚶", label:"5년 이내 확인할 기록 — 7일 이상 통원"},
+    {key:"drug30", emoji:"💊", label:"5년 이내 확인할 기록 — 누적 30일 이상 투약 (연속 여부 확인)"},
+    {key:"other",  emoji:"📌", label:"그 밖에 확인할 항목"},
     {key:"check",  emoji:"🔍", label:"확인 필요"}
   ];
   function itemCore(it, sec){
@@ -3133,8 +3176,8 @@ function buildDentalText(dr, docs){
     {key:"b5", label:"5년 이내",   short:"5년"}
   ];
   var SEC_BADGE={adm:["입원","adm"], surg:["수술","surg"], treat7:["7일↑통원","t7"],
-                 drug30:["30일↑투약","d30"], other:["확인","chk"], check:["확인","chk"]};
-  var SEC_SHORT={adm:"입원", surg:"수술", treat7:"통원", drug30:"투약", other:"확인", check:"확인"};
+                 drug30:["누적 30일↑","d30"], other:["확인","chk"], check:["확인","chk"]};
+  var SEC_SHORT={adm:"입원", surg:"수술", treat7:"통원", drug30:"누적투약", other:"확인", check:"확인"};
 
   function baseStrNow(){
     if(state.A && state.A.baseStr) return state.A.baseStr;
@@ -3325,6 +3368,8 @@ function buildDentalText(dr, docs){
       "<p class='ps-meta'>기준일 (청약 예정일) <b>"+esc(rep.baseStr)+"</b> · 참고용 · 확인 항목 <b>"+rep.items.length+"건</b></p>"+
       (miss.length?"<p class='ps-warn'>⚠️ 미입력 자료: "+esc(miss.join(" · "))+" (입력한 자료 기준 정리)</p>":"")+
       "</div>";
+    h+="<p class='ps-note'>"+PRINT_NOTE+"</p>";
+    if(rep.crossed && rep.crossed.length) h+="<p class='ps-bound'>"+esc(BOUND_NOTE)+"</p>";
     if(!items.length){
       h+="<p class='ps-empty'>입력한 자료에서 확인된 항목이 없습니다.</p>";
     }else{
@@ -3424,11 +3469,11 @@ function buildDentalText(dr, docs){
     var rep=state.rep||{items:[]};
     var t7n=rep.items.filter(function(x){ return x.kind==="treat7"; }).length;
     var d30n=rep.items.filter(function(x){ return x.kind==="drug" && x.reasons.indexOf("drug30")>=0; }).length;
-    var e4="5년 안 <b>7일↑ 통원 "+t7n+"건</b> · <b>30일↑ 투약 "+d30n+"종</b> · 10대질병 "+(A.ten.length?A.ten.length+"건":"없음")+".";
-    out.push(qCard("④","최근 5년 7일↑ 치료 · 30일↑ 투약",
+    var e4="5년 안 <b>7일↑ 통원 "+t7n+"건</b> · <b>누적 30일↑ 투약 "+d30n+"종</b> · 10대질병 "+(A.ten.length?A.ten.length+"건":"없음")+".";
+    out.push(qCard("④","최근 5년 7일↑ 치료 · 누적 30일↑ 투약",
       (t7n||d30n||A.ten.length)?"해당":"확인 필요", (t7n||d30n||A.ten.length)?"hit":"maybe", e4,
       qc("7일 이상 치료", seg3("treat7",M.treat7))+
-      qc("30일 이상 투약", seg3("med30",M.med30))));
+      qc("누적 30일 이상 투약", seg3("med30",M.med30))));
 
     /* ⑤ 중대질병 */
     var majorHit=A.majorCancer.length+A.majorOther.length;
@@ -3578,8 +3623,8 @@ function buildDentalText(dr, docs){
               :("총 "+g.days+"일"+(g.max>=30?" · 단일 "+g.max+"일":((g.runMax>=30)?" · 연속 "+g.runMax+"일":""))))+"</span></span></div>";
         }).join("")+(arr.length>LIM?"<p class='mmore'>외 "+(arr.length-LIM)+"종</p>":"")+"</div>";
     }
-    var h=grp("30일 이상 투약",long30)+grp("상시 복용 의심",chronic)+grp("장기 복용",longterm);
-    box.innerHTML=h||"<p class='iempty'>30일 이상 투약·상시 복용 약이 없습니다.</p>";
+    var h=grp("누적 30일 이상 투약 (연속 여부 확인)",long30)+grp("상시 복용 의심",chronic)+grp("장기 복용",longterm);
+    box.innerHTML=h||"<p class='iempty'>누적 30일 이상 투약·상시 복용 약이 없습니다.</p>";
   }
 
   /* ---------- 10대질병 ---------- */
